@@ -243,18 +243,15 @@ class MainActivity : Activity() {
     }
 
     private fun LinearLayout.appInfo() {
-        space(22)
-        val about = column().apply { background = glass() }
-        addView(about, -1, -2)
-        about.addView(badge(), dp(72), dp(72))
-        about.space(6)
-        about.label("About Chainline", 18, bold = true).isAccessibilityHeading = true
+        space(12)
         val version = packageManager.getPackageInfo(packageName, 0).versionName
-        about.label("Version $version  ·  Offline goal tracker", 14, muted)
-        about.space(12)
-        about.label("Created by @jpm5109  ↗", 16, lavender, true).apply {
-            contentDescription = "Created by @jpm5109. Open GitHub profile"
-            action(null) {
+        val row = LinearLayout(this@MainActivity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+            background = RippleDrawable(ColorStateList.valueOf(0x33ffffff), glass(), glass(Color.WHITE))
+            isFocusable = true
+            contentDescription = "About Chainline $version. Created by @jpm5109. Open GitHub profile"
+            setOnClickListener {
                 val url = android.net.Uri.parse("https://github.com/jpm5109")
                 try {
                     startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, url))
@@ -263,6 +260,14 @@ class MainActivity : Activity() {
                 }
             }
         }
+        addView(row, -1, -2)
+        row.addView(badge(), dp(38), dp(38))
+        row.addView(Space(context), dp(12), 1)
+        val details = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
+        details.label("About Chainline  ·  v$version", 14, bold = true, left = true)
+        details.label("Created by @jpm5109", 13, lavender, left = true)
+        row.label("↗", 19, lavender).layoutParams = LinearLayout.LayoutParams(dp(28), -2)
     }
 
     private fun render(celebrate: Boolean = false) {

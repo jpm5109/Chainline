@@ -2,13 +2,13 @@
 
 The latest APK uses the same development certificate as earlier previews. Older tags are historical and have no separate patch stream. No independent security audit or full device test suite has been completed.
 
-## Verify v1.4
+## Verify v1.5
 
-Download the APK and SHA256SUMS from the [release](https://github.com/jpm5109/Chainline/releases/tag/v1.4). With Android Build Tools on PATH, run the following in the download folder.
+Download the APK and SHA256SUMS from the [release](https://github.com/jpm5109/Chainline/releases/tag/v1.5). With Android Build Tools on PATH, run the following in the download folder.
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-apksigner verify --verbose --print-certs Chainline-1.4.apk
+apksigner verify --verbose --print-certs Chainline-1.5.apk
 ```
 
 Check that the APK itself reports OK and the signer certificate SHA-256 matches

@@ -1,5 +1,9 @@
 # Release history
 
+## [v1.5](https://github.com/jpm5109/Chainline/releases/tag/v1.5) · Upright badge and creator credit
+
+The launcher and app now share an upright badge. A compact About row links to the creator’s GitHub profile. Android’s application label includes @jpm5109 while the launcher activity keeps the name Chainline.
+
 ## [v1.4](https://github.com/jpm5109/Chainline/releases/tag/v1.4) · App identity
 
 The launcher, dashboard and welcome screen use the badge from the project banner. About Chainline shows the installed version and a link to the creator’s GitHub profile.
