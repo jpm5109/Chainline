@@ -118,7 +118,9 @@ class MainActivity : Activity() {
         scroll.scrollTo(0, 0)
     }
 
-    private fun addGoal() {
+    private fun addGoal() = goalSheet(null)
+
+    private fun goalSheet(remove: String?) {
         val dialog = Dialog(this)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setCanceledOnTouchOutside(true)
@@ -132,7 +134,7 @@ class MainActivity : Activity() {
         }
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         sheet.addView(header, -1, -2)
-        val title = header.label("New daily goal", 24, bold = true, left = true)
+        val title = header.label(if (remove == null) "New daily goal" else "Delete goal?", 24, bold = true, left = true)
         title.isAccessibilityHeading = true
         title.layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
         header.label("×", 24, muted).apply {
@@ -141,57 +143,75 @@ class MainActivity : Activity() {
             layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
         }
         sheet.space(18)
-        val caption = sheet.label("Goal name", 14, lavender, true, true)
-        sheet.space(5)
-        val input = EditText(this).apply {
-            id = View.generateViewId()
-            hint = "Read for 20 minutes"
-            setHintTextColor(0xffaaa5c2.toInt())
-            setTextColor(Color.WHITE)
-            textSize = 17f
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-            isSingleLine = true
-            imeOptions = EditorInfo.IME_ACTION_DONE
-            filters = arrayOf(InputFilter.LengthFilter(60))
-            background = glass(0x42000000).apply {
-                cornerRadius = dp(17).toFloat()
-                setStroke(dp(1), lavender)
+        if (remove != null) {
+            sheet.label("“$remove”", 19, bold = true, left = true)
+            sheet.label("This permanently deletes this goal, its streak and all its check-ins.", 16, muted, left = true)
+            sheet.space(22)
+            sheet.label("Delete goal", 17, 0xff340f1c.toInt(), true).action(0xffffaab4.toInt()) {
+                val next = selectionAfterRemoval(goalNames(), prefs.getString("selected", null), remove)
+                prefs.edit().remove("goal:$remove").putString("selected", next).apply()
+                Reminders.clear(this)
+                Reminders.schedule(this)
+                dialog.dismiss()
+                render()
+                scroll.scrollTo(0, 0)
             }
-            setPadding(dp(16), dp(16), dp(16), dp(16))
-        }
-        caption.labelFor = input.id
-        sheet.addView(input, -1, -2)
-        val info = sheet.label("0 / 60", 13, muted)
-        info.gravity = Gravity.END
-        info.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
-        sheet.space(12)
-        val create = sheet.label("Add goal", 17, 0xff211934.toInt(), true)
-        create.action(lavender) {
-            val name = input.text.toString().trim()
-            prefs.edit().putStringSet("goal:$name", emptySet()).apply()
-            dialog.dismiss()
-            select(name)
-            enableReminders()
-        }
-        fun validate() {
-            val name = input.text.toString().trim()
-            val duplicate = prefs.contains("goal:$name")
-            create.isEnabled = name.isNotEmpty() && !duplicate
-            create.alpha = if (create.isEnabled) 1f else 0.46f
-            info.text = if (duplicate) "This goal already exists" else "${input.length()} / 60"
-            info.setTextColor(if (duplicate) 0xffffb4ac.toInt() else muted)
-        }
-        input.addTextChangedListener(object : android.text.TextWatcher {
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-            override fun afterTextChanged(s: android.text.Editable?) = validate()
-        })
-        validate()
-        input.setOnEditorActionListener { _, action, _ ->
-            if (action != EditorInfo.IME_ACTION_DONE) false else {
-                if (create.isEnabled) create.performClick()
-                true
+            sheet.space(10)
+            sheet.label("Cancel", 16, lavender, true).action(null) { dialog.dismiss() }
+        } else {
+            val caption = sheet.label("Goal name", 14, lavender, true, true)
+            sheet.space(5)
+            val input = EditText(this).apply {
+                id = View.generateViewId()
+                hint = "Read for 20 minutes"
+                setHintTextColor(0xffaaa5c2.toInt())
+                setTextColor(Color.WHITE)
+                textSize = 17f
+                inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+                isSingleLine = true
+                imeOptions = EditorInfo.IME_ACTION_DONE
+                filters = arrayOf(InputFilter.LengthFilter(60))
+                background = glass(0x42000000).apply {
+                    cornerRadius = dp(17).toFloat()
+                    setStroke(dp(1), lavender)
+                }
+                setPadding(dp(16), dp(16), dp(16), dp(16))
             }
+            caption.labelFor = input.id
+            sheet.addView(input, -1, -2)
+            val info = sheet.label("0 / 60", 13, muted)
+            info.gravity = Gravity.END
+            info.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            sheet.space(12)
+            val create = sheet.label("Add goal", 17, 0xff211934.toInt(), true)
+            create.action(lavender) {
+                val name = input.text.toString().trim()
+                prefs.edit().putStringSet("goal:$name", emptySet()).apply()
+                dialog.dismiss()
+                select(name)
+                enableReminders()
+            }
+            fun validate() {
+                val name = input.text.toString().trim()
+                val duplicate = prefs.contains("goal:$name")
+                create.isEnabled = name.isNotEmpty() && !duplicate
+                create.alpha = if (create.isEnabled) 1f else 0.46f
+                info.text = if (duplicate) "This goal already exists" else "${input.length()} / 60"
+                info.setTextColor(if (duplicate) 0xffffb4ac.toInt() else muted)
+            }
+            input.addTextChangedListener(object : android.text.TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+                override fun afterTextChanged(s: android.text.Editable?) = validate()
+            })
+            validate()
+            input.setOnEditorActionListener { _, action, _ ->
+                if (action != EditorInfo.IME_ACTION_DONE) false else {
+                    if (create.isEnabled) create.performClick()
+                    true
+                }
+            }
+            input.requestFocus()
         }
         val panel = ScrollView(this).apply {
             setPadding(dp(12), dp(12), dp(12), dp(12))
@@ -204,9 +224,8 @@ class MainActivity : Activity() {
             setDimAmount(0.55f)
             setBackgroundBlurRadius(dp(28))
             setLayout(minOf(resources.displayMetrics.widthPixels, dp(560)), -2)
-            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+            if (remove == null) setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         }
-        input.requestFocus()
         dialog.show()
         sheet.translationY = dp(40).toFloat()
         sheet.alpha = 0f
@@ -217,16 +236,28 @@ class MainActivity : Activity() {
         prefs.getStringSet("goal:$name", emptySet())!!.map { it.toLong() }.toSet()
     )
 
+    private fun goalNames() = prefs.all.keys.filter { it.startsWith("goal:") }.map { it.drop(5) }.sorted()
+
     private fun render(celebrate: Boolean = false) {
         val date = LocalDate.now()
         val today = date.toEpochDay()
         shownDay = today
-        val goals = prefs.all.keys.filter { it.startsWith("goal:") }.map { it.drop(5) }.sorted()
+        val goals = goalNames()
         val name = prefs.getString("selected", null) ?: goals.firstOrNull()
         scroll.removeAllViews()
         val page = column()
         scroll.addView(page)
-        page.label("Chainline", 28, bold = true, left = true)
+        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        page.addView(header, -1, -2)
+        header.label("Chainline", 28, bold = true, left = true).layoutParams =
+            LinearLayout.LayoutParams(0, -2, 1f)
+        if (goals.isNotEmpty()) {
+            header.label("＋ Add goal", 15, lavender, true).apply {
+                action(null, ::addGoal)
+                setPadding(dp(16), 0, dp(16), 0)
+                layoutParams = LinearLayout.LayoutParams(-2, dp(48))
+            }
+        }
         page.label(date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d")), 15, muted, left = true)
         page.space(22)
         val card = column().apply { background = glass() }
@@ -245,9 +276,13 @@ class MainActivity : Activity() {
         val count = history.current(today)
         val done = today in history.days
         card.label(name, 22, bold = true)
-        card.addView(fire, dp(180), dp(116))
-        val number = card.label(count.toString(), 56, bold = true)
-        card.label("DAY STREAK", 13, lavender, true).letterSpacing = 0.16f
+        val stats = LinearLayout(this).apply { gravity = Gravity.CENTER }
+        card.addView(stats, -1, -2)
+        stats.addView(fire, dp(112), dp(108))
+        val counter = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        stats.addView(counter, -2, -2)
+        val number = counter.label(count.toString(), 48, bold = true)
+        counter.label("DAY STREAK", 12, lavender, true).letterSpacing = 0.12f
         card.space(18)
         val rank = Rank.at(count)
         val tint = rank.tint.toInt()
@@ -314,18 +349,49 @@ class MainActivity : Activity() {
             number.announceForAccessibility("$count day streak, $rank rank")
         }
         page.space(22)
-        page.label("Daily goals", 20, bold = true, left = true)
+        val completed = goals.count { today in streak(it).days }
+        val heading = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        page.addView(heading, -1, -2)
+        heading.label("Daily goals", 20, bold = true, left = true).layoutParams =
+            LinearLayout.LayoutParams(0, -2, 1f)
+        heading.label("$completed of ${goals.size} done", 14, lavender, true).layoutParams =
+            LinearLayout.LayoutParams(-2, -2)
         for (goal in goals) {
             page.space(10)
             val record = streak(goal)
-            val status = if (today in record.days) "✓" else "○"
             val days = record.current(today)
-            val row = page.label("$status   $goal   ·   ${days}d   ·   ${Rank.at(days)}", 16,
-                if (goal == name) lavender else Color.WHITE, true)
-            row.action(if (goal == name) 0x334f49cc else null) { select(goal) }
+            val rankOfGoal = Rank.at(days)
+            val checked = today in record.days
+            val row = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                background = glass(if (goal == name) 0x404f49cc else null).apply {
+                    if (goal == name) setStroke(dp(1), lavender)
+                }
+                setPadding(dp(8), dp(8), dp(6), dp(8))
+            }
+            page.addView(row, -1, -2)
+            val pick = LinearLayout(this).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                isFocusable = true
+                contentDescription = "$goal, $days days, $rankOfGoal, " + if (checked) "done" else "pending"
+                setOnClickListener { select(goal) }
+            }
+            row.addView(pick, LinearLayout.LayoutParams(0, -2, 1f))
+            pick.label(if (checked) "✓" else "○", 22, if (checked) 0xff8de6ce.toInt() else muted)
+                .layoutParams = LinearLayout.LayoutParams(dp(40), -2)
+            val details = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            pick.addView(details, -1, -2)
+            details.label(goal, 16, bold = true, left = true)
+            details.label("$rankOfGoal  ·  $days ${if (days == 1) "day" else "days"}", 13,
+                rankOfGoal.tint.toInt(), left = true)
+            val trash = ImageButton(this).apply {
+                setImageResource(resources.getIdentifier("trash", "drawable", packageName))
+                contentDescription = "Delete $goal"
+                background = RippleDrawable(ColorStateList.valueOf(0x33ffffff), null, glass(Color.WHITE))
+                setOnClickListener { goalSheet(goal) }
+            }
+            row.addView(trash, dp(48), dp(48))
         }
-        page.space(12)
-        page.label("＋  Add goal", 16, lavender, true).action(null, ::addGoal)
         page.space(18)
         page.label("Daily reminders  ·  8 AM, 2 PM, 8 PM", 14, muted).apply {
             minHeight = dp(48)
@@ -337,7 +403,7 @@ class MainActivity : Activity() {
     }
 
     private inner class Flame : View(this@MainActivity) {
-        private val icon = getDrawable(applicationInfo.icon)!!
+        private val icon = getDrawable(resources.getIdentifier("flame", "drawable", packageName))!!
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private var phase = 1f
 

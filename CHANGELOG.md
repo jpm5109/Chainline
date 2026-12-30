@@ -1,5 +1,9 @@
 # Release history
 
+## [v1.3](https://github.com/jpm5109/Chainline/releases/tag/v1.3) · Goal management
+
+Delete a goal with confirmation, see today’s completion count and switch goals from the redesigned list. The adaptive launcher icon combines a flame and a checkmark. Removing the final goal cancels reminders.
+
 ## [v1.2](https://github.com/jpm5109/Chainline/releases/tag/v1.2) · Ranks and reminders
 
 Earn nine ranks from Rookie to Legend. See progress toward the next rank and celebrate promotions. Local reminders run around 8 AM, 2 PM and 8 PM, with at most three across all goals per day. Completed goals are skipped. Android may delay or skip reminders.

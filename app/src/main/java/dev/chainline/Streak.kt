@@ -37,3 +37,8 @@ object Schedule {
         return pending > 0 && current == slot && slot > last && now.hour < hour + 4
     }
 }
+
+fun selectionAfterRemoval(goals: List<String>, selected: String?, removed: String): String? {
+    val remaining = goals - removed
+    return selected?.takeIf { it in remaining } ?: remaining.firstOrNull()
+}

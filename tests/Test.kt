@@ -1,3 +1,4 @@
+import dev.chainline.selectionAfterRemoval
 import dev.chainline.*
 import java.time.ZonedDateTime
 fun main() {
@@ -40,4 +41,10 @@ fun main() {
     check(times.map { it.hour } == listOf(8, 14, 20, 8))
     check(times.last().dayOfMonth == 8 && times.last().offset.totalSeconds == -14400)
     println("Reminder cap, completion, delay and daylight saving checks passed")
+    val goals = listOf("Read", "Run", "Swim")
+    check(selectionAfterRemoval(goals, "Run", "Read") == "Run")
+    check(selectionAfterRemoval(goals, "Run", "Run") == "Read")
+    check(selectionAfterRemoval(goals, null, "Read") == "Run")
+    check(selectionAfterRemoval(listOf("Run"), "Run", "Run") == null)
+    println("Goal removal selection checks passed")
 }

@@ -14,6 +14,6 @@ A reminder can show a goal name and unfinished goal count on the lock screen or 
 
 ## Retention and removal
 
-Records stay until you clear storage or uninstall. To erase the local data, open Android Settings → Apps → Chainline → Storage → Clear storage. This removes every goal and cannot be undone. The app has no export or recovery service. Android backup is disabled in the manifest. Device manufacturers may still allow device-to-device transfer.
+Use the trash icon beside a goal and confirm deletion to remove its name and check-ins. Recreating the goal starts a new streak. Other goals remain intact. Reminder preferences and the last reminder slot stay on the phone. To erase the local data, open Android Settings → Apps → Chainline → Storage → Clear storage. This removes every goal and cannot be undone. The app has no export or recovery service. Android backup is disabled in the manifest. Device manufacturers may still allow device-to-device transfer.
 
 Avoid sensitive goal names. Your keyboard, screenshots and device settings can affect what others see.
