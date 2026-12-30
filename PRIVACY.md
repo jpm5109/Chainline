@@ -6,9 +6,11 @@ Chainline runs offline. The app has no Internet permission, account, advertising
 
 The app stores goal names, all check-in dates and the selected goal in private Android SharedPreferences. Dates use the local calendar. The seven-day display does not limit storage to seven days. Streaks are calculated on the device. Android isolates the files from ordinary apps. Chainline adds no separate encryption or PIN.
 
-## Permissions
+## Notifications
 
-This version requests no Android permissions and sends no reminders.
+Ranks are calculated locally. The app also stores whether it requested notification permission and the last reminder slot sent. POST_NOTIFICATIONS allows reminders on Android 13 and later. RECEIVE_BOOT_COMPLETED lets Android restore scheduling after restart. You can decline notifications and still track goals.
+
+A reminder can show a goal name and unfinished goal count on the lock screen or connected devices. Hide notification content or disable Chainline notifications in Android settings to limit visibility. Android notification history may retain past alerts.
 
 ## Retention and removal
 

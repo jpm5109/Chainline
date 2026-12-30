@@ -51,7 +51,25 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        val pending = intent.getStringExtra("pendingGoal")
+        intent.removeExtra("pendingGoal")
+        if (pending != null && prefs.contains("goal:$pending")) select(pending)
         refresh.run()
+        enableReminders()
+    }
+
+    override fun onNewIntent(incoming: android.content.Intent) {
+        super.onNewIntent(incoming)
+        setIntent(incoming)
+    }
+
+    private fun enableReminders() {
+        if (prefs.all.keys.none { it.startsWith("goal:") }) return
+        Reminders.schedule(this)
+        if (android.os.Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked", false)) {
+            prefs.edit().putBoolean("asked", true).apply()
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
     }
 
     override fun onPause() {
@@ -153,6 +171,7 @@ class MainActivity : Activity() {
             prefs.edit().putStringSet("goal:$name", emptySet()).apply()
             dialog.dismiss()
             select(name)
+            enableReminders()
         }
         fun validate() {
             val name = input.text.toString().trim()
@@ -226,10 +245,41 @@ class MainActivity : Activity() {
         val count = history.current(today)
         val done = today in history.days
         card.label(name, 22, bold = true)
-        card.addView(fire, dp(180), dp(144))
+        card.addView(fire, dp(180), dp(116))
         val number = card.label(count.toString(), 56, bold = true)
         card.label("DAY STREAK", 13, lavender, true).letterSpacing = 0.16f
         card.space(18)
+        val rank = Rank.at(count)
+        val tint = rank.tint.toInt()
+        val promoted = celebrate && count == rank.day && count > 0
+        val badge = card.label(if (promoted) "★  Rank up!  $rank  ★" else "◆  $rank  ◆", 18, tint, true)
+        if (promoted) {
+            badge.scaleX = 0.5f
+            badge.scaleY = 0.5f
+            badge.animate().scaleX(1f).scaleY(1f).setDuration(650)
+                .setInterpolator(android.view.animation.OvershootInterpolator()).start()
+        }
+        val next = rank.next
+        if (next != null) {
+            val track = FrameLayout(this).apply {
+                background = glass(0x22ffffff)
+                clipToOutline = true
+            }
+            val fill = View(this).apply { background = glass(tint) }
+            track.addView(fill, 0, -1)
+            track.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+                val width = track.width * (count - rank.day) / (next.day - rank.day)
+                if (fill.layoutParams.width != width) {
+                    fill.layoutParams = fill.layoutParams.apply { this.width = width }
+                }
+            }
+            card.space(6)
+            card.addView(track, -1, dp(7))
+            card.space(4)
+            val left = next.day - count
+            card.label("$left ${if (left == 1) "day" else "days"} to $next  ·  $count / ${next.day}", 14, muted)
+        } else card.label("Highest rank reached", 14, muted)
+        card.space(12)
         val week = LinearLayout(this)
         card.addView(week, -1, -2)
         for (offset in 6 downTo 0) {
@@ -251,6 +301,7 @@ class MainActivity : Activity() {
             val updated = streak(name).complete(now)
             prefs.edit().putStringSet("goal:$name", updated.days.map { it.toString() }.toSet()).apply()
             button.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            Reminders.clear(this)
             render(true)
         }
         button.isClickable = !done
@@ -260,7 +311,7 @@ class MainActivity : Activity() {
             number.scaleY = 0.6f
             number.animate().scaleX(1f).scaleY(1f).setDuration(550)
                 .setInterpolator(android.view.animation.OvershootInterpolator()).start()
-            number.announceForAccessibility("$count day streak")
+            number.announceForAccessibility("$count day streak, $rank rank")
         }
         page.space(22)
         page.label("Daily goals", 20, bold = true, left = true)
@@ -268,12 +319,21 @@ class MainActivity : Activity() {
             page.space(10)
             val record = streak(goal)
             val status = if (today in record.days) "✓" else "○"
-            val row = page.label("$status   $goal   ·   ${record.current(today)}d", 16,
+            val days = record.current(today)
+            val row = page.label("$status   $goal   ·   ${days}d   ·   ${Rank.at(days)}", 16,
                 if (goal == name) lavender else Color.WHITE, true)
             row.action(if (goal == name) 0x334f49cc else null) { select(goal) }
         }
         page.space(12)
         page.label("＋  Add goal", 16, lavender, true).action(null, ::addGoal)
+        page.space(18)
+        page.label("Daily reminders  ·  8 AM, 2 PM, 8 PM", 14, muted).apply {
+            minHeight = dp(48)
+            setOnClickListener {
+                startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
+            }
+        }
     }
 
     private inner class Flame : View(this@MainActivity) {

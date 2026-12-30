@@ -1,6 +1,6 @@
 # Chainline
 
-[Download v1.1](https://github.com/jpm5109/Chainline/releases/tag/v1.1) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY.md)
+[Download v1.2](https://github.com/jpm5109/Chainline/releases/tag/v1.2) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY.md)
 
 **Development preview** · Android 12+ · Kotlin · Offline
 
@@ -31,3 +31,11 @@ adb shell am start -n dev.chainline/.MainActivity
 ```
 
 Add a goal and check in. Look for a flame burst, a count of one and a disabled completion button. Add a second goal and verify it starts at zero. Reopen the app and select the first goal to verify persistence.
+
+## Ranks and reminders
+
+Each goal earns its own rank from its current streak. Rookie starts at zero, Bronze at 1 day, Silver at 3, Gold at 7, Platinum at 14, Diamond at 30, Master at 60, Champion at 100 and Legend at 365. A missed full day returns the goal to Rookie. Earlier check-ins remain in its history.
+
+Allow notifications when prompted on Android 13 or later. Tap the reminder times below the goals to open Android notification settings. Chainline schedules local reminders around 8 AM, 2 PM and 8 PM. Android power management may delay or skip delivery. Each time slot is shared across all goals. Check in on all goals to silence the remaining reminders for the day.
+
+For a device check, leave two goals unfinished before a reminder. Verify a single notification opens a pending goal. Complete both goals and check that later reminders stay silent. Reboot and confirm reminders resume the following day.
