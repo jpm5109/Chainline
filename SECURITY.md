@@ -2,13 +2,13 @@
 
 These are development previews. Use the newest preview for testing. Older tags are historical and have no separate patch stream. No independent security audit or physical-device testing has been completed.
 
-## Verify v1.0
+## Verify v1.1
 
-Download the APK and SHA256SUMS from the [release](https://github.com/jpm5109/Chainline/releases/tag/v1.0). With Android Build Tools on PATH, run the following in the download folder.
+Download the APK and SHA256SUMS from the [release](https://github.com/jpm5109/Chainline/releases/tag/v1.1). With Android Build Tools on PATH, run the following in the download folder.
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-apksigner verify --verbose --print-certs Chainline-1.0.apk
+apksigner verify --verbose --print-certs Chainline-1.1.apk
 ```
 
 Check that the APK itself reports OK and the signer certificate SHA-256 matches

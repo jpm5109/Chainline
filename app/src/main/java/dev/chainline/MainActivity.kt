@@ -2,7 +2,12 @@ package dev.chainline
 
 import android.animation.ValueAnimator
 import android.app.Activity
-import android.app.AlertDialog
+import android.app.Dialog
+import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.RippleDrawable
+import android.content.res.ColorStateList
+import android.view.inputmethod.EditorInfo
+import android.text.InputType
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -23,22 +28,18 @@ class MainActivity : Activity() {
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
-        window.setDecorFitsSystemWindowsCompat()
+        window.setDecorFitsSystemWindows(false)
         scroll = ScrollView(this).apply {
             isFillViewport = true
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(0xff413575.toInt(), 0xff141326.toInt(), 0xff142e39.toInt()))
             setOnApplyWindowInsetsListener { v, i ->
-                v.setPadding(i.systemWindowInsetLeft, i.systemWindowInsetTop,
-                    i.systemWindowInsetRight, i.systemWindowInsetBottom)
+                val bars = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+                v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
                 i
             }
         }
         setContentView(scroll)
-    }
-
-    private fun Window.setDecorFitsSystemWindowsCompat() {
-        if (android.os.Build.VERSION.SDK_INT >= 30) setDecorFitsSystemWindows(false)
     }
 
     private val refresh = object : Runnable {
@@ -87,7 +88,8 @@ class MainActivity : Activity() {
     private fun LinearLayout.space(height: Int) = addView(Space(context), 1, dp(height))
 
     private fun TextView.action(fill: Int?, click: () -> Unit) {
-        background = glass(fill)
+        background = RippleDrawable(ColorStateList.valueOf(0x33ffffff), glass(fill), glass(Color.WHITE))
+        isFocusable = true
         minHeight = dp(54)
         setOnClickListener { click() }
     }
@@ -99,29 +101,97 @@ class MainActivity : Activity() {
     }
 
     private fun addGoal() {
-        val input = EditText(this).apply {
-            hint = "Read for 20 minutes"
-            isSingleLine = true
-            filters = arrayOf(InputFilter.LengthFilter(60))
-        }
-        val dialog = AlertDialog.Builder(this).setTitle("New daily goal")
-            .setView(FrameLayout(this).apply {
-                setPadding(dp(24), dp(8), dp(24), 0)
-                addView(input)
-            })
-            .setNegativeButton("Cancel", null).setPositiveButton("Add goal", null).show()
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val name = input.text.toString().trim()
-            when {
-                name.isBlank() -> input.error = "Enter a goal"
-                prefs.contains("goal:$name") -> input.error = "Goal already exists"
-                else -> {
-                    prefs.edit().putStringSet("goal:$name", emptySet()).apply()
-                    dialog.dismiss()
-                    select(name)
-                }
+        val dialog = Dialog(this)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+        dialog.setCanceledOnTouchOutside(true)
+        val sheet = column().apply {
+            setPadding(dp(24), dp(20), dp(24), dp(24))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xf4373058.toInt(), 0xfa18182c.toInt())).apply {
+                cornerRadius = dp(32).toFloat()
+                setStroke(dp(1), 0x44ffffff)
             }
         }
+        val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        sheet.addView(header, -1, -2)
+        val title = header.label("New daily goal", 24, bold = true, left = true)
+        title.isAccessibilityHeading = true
+        title.layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
+        header.label("×", 24, muted).apply {
+            contentDescription = "Close"
+            action(null) { dialog.dismiss() }
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        }
+        sheet.space(18)
+        val caption = sheet.label("Goal name", 14, lavender, true, true)
+        sheet.space(5)
+        val input = EditText(this).apply {
+            id = View.generateViewId()
+            hint = "Read for 20 minutes"
+            setHintTextColor(0xffaaa5c2.toInt())
+            setTextColor(Color.WHITE)
+            textSize = 17f
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            isSingleLine = true
+            imeOptions = EditorInfo.IME_ACTION_DONE
+            filters = arrayOf(InputFilter.LengthFilter(60))
+            background = glass(0x42000000).apply {
+                cornerRadius = dp(17).toFloat()
+                setStroke(dp(1), lavender)
+            }
+            setPadding(dp(16), dp(16), dp(16), dp(16))
+        }
+        caption.labelFor = input.id
+        sheet.addView(input, -1, -2)
+        val info = sheet.label("0 / 60", 13, muted)
+        info.gravity = Gravity.END
+        info.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        sheet.space(12)
+        val create = sheet.label("Add goal", 17, 0xff211934.toInt(), true)
+        create.action(lavender) {
+            val name = input.text.toString().trim()
+            prefs.edit().putStringSet("goal:$name", emptySet()).apply()
+            dialog.dismiss()
+            select(name)
+        }
+        fun validate() {
+            val name = input.text.toString().trim()
+            val duplicate = prefs.contains("goal:$name")
+            create.isEnabled = name.isNotEmpty() && !duplicate
+            create.alpha = if (create.isEnabled) 1f else 0.46f
+            info.text = if (duplicate) "This goal already exists" else "${input.length()} / 60"
+            info.setTextColor(if (duplicate) 0xffffb4ac.toInt() else muted)
+        }
+        input.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) = validate()
+        })
+        validate()
+        input.setOnEditorActionListener { _, action, _ ->
+            if (action != EditorInfo.IME_ACTION_DONE) false else {
+                if (create.isEnabled) create.performClick()
+                true
+            }
+        }
+        val panel = ScrollView(this).apply {
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            addView(sheet, -1, -2)
+        }
+        dialog.setContentView(panel)
+        dialog.window!!.apply {
+            setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            setGravity(Gravity.BOTTOM)
+            setDimAmount(0.55f)
+            setBackgroundBlurRadius(dp(28))
+            setLayout(minOf(resources.displayMetrics.widthPixels, dp(560)), -2)
+            setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
+        }
+        input.requestFocus()
+        dialog.show()
+        sheet.translationY = dp(40).toFloat()
+        sheet.alpha = 0f
+        sheet.animate().translationY(0f).alpha(1f).setDuration(240).start()
     }
 
     private fun streak(name: String) = Streak(

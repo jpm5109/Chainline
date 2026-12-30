@@ -1,5 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.chainline" android:versionCode="1" android:versionName="1.0">
-    <application android:label="Chainline" android:icon="@drawable/flame" android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.chainline" android:versionCode="2" android:versionName="1.1">
+    <application android:label="Chainline" android:icon="@drawable/flame" android:theme="@style/Chainline" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>

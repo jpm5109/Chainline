@@ -9,9 +9,9 @@ kotlinc "$src/java/dev/chainline/Streak.kt" tests/Test.kt -d build/tests.jar
 kotlin -classpath build/tests.jar TestKt
 kotlinc "$src/java" -classpath "$android" -d build/app.jar
 aapt2 compile --dir "$src/res" -o build/resources.zip
-aapt2 link -I "$android" --manifest "$src/AndroidManifest.xml" --rename-manifest-package dev.chainline --min-sdk-version 26 --target-sdk-version 35 -o build/base.apk build/resources.zip
+aapt2 link -I "$android" --manifest "$src/AndroidManifest.xml" --rename-manifest-package dev.chainline --min-sdk-version 31 --target-sdk-version 35 -o build/base.apk build/resources.zip
 cd build
-d8 --min-api 26 --lib "$android" app.jar "$tools/kotlinc/lib/kotlin-stdlib.jar"
+d8 --min-api 31 --lib "$android" app.jar "$tools/kotlinc/lib/kotlin-stdlib.jar"
 zip -q base.apk classes.dex
 zipalign -f 4 base.apk aligned.apk
 if [ ! -f "$tools/debug.jks" ]; then

@@ -1,12 +1,12 @@
 # Chainline
 
-[Download v1.0](https://github.com/jpm5109/Chainline/releases/tag/v1.0) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY.md)
+[Download v1.1](https://github.com/jpm5109/Chainline/releases/tag/v1.1) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY.md)
 
-**Development preview** · Android 8.0+ · Kotlin · Offline
+**Development preview** · Android 12+ · Kotlin · Offline
 
 Verify the APK using the security guide before opening it on your phone. If Android asks, allow installation from your download app temporarily and revoke that permission afterward. Install over a matching earlier build to keep your goals. Clearing storage or uninstalling erases progress.
 
-A native Kotlin daily goal tracker for Android 8.0 and later. Choose a goal, then tap **Check in for today** once you finish it. Tap a row under Daily goals to switch goals. Each goal has a separate streak and a rolling seven-day history.
+A native Kotlin daily goal tracker for Android 12 and later. Choose a goal, then tap **Check in for today** once you finish it. Tap a row under Daily goals to switch goals. Each goal has a separate streak and a rolling seven-day history.
 
 The phone's local calendar determines the day. Yesterday's streak stays active until today ends. Missing an entire day resets the current streak. Records live in the app's private storage and are lost on uninstall or clearing app data.
 
