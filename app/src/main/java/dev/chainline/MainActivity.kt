@@ -238,6 +238,33 @@ class MainActivity : Activity() {
 
     private fun goalNames() = prefs.all.keys.filter { it.startsWith("goal:") }.map { it.drop(5) }.sorted()
 
+    private fun badge() = ImageView(this).apply {
+        setImageResource(resources.getIdentifier("badge", "drawable", packageName))
+    }
+
+    private fun LinearLayout.appInfo() {
+        space(22)
+        val about = column().apply { background = glass() }
+        addView(about, -1, -2)
+        about.addView(badge(), dp(72), dp(72))
+        about.space(6)
+        about.label("About Chainline", 18, bold = true).isAccessibilityHeading = true
+        val version = packageManager.getPackageInfo(packageName, 0).versionName
+        about.label("Version $version  ·  Offline goal tracker", 14, muted)
+        about.space(12)
+        about.label("Created by @jpm5109  ↗", 16, lavender, true).apply {
+            contentDescription = "Created by @jpm5109. Open GitHub profile"
+            action(null) {
+                val url = android.net.Uri.parse("https://github.com/jpm5109")
+                try {
+                    startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, url))
+                } catch (_: android.content.ActivityNotFoundException) {
+                    Toast.makeText(context, url.toString(), Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private fun render(celebrate: Boolean = false) {
         val date = LocalDate.now()
         val today = date.toEpochDay()
@@ -249,7 +276,9 @@ class MainActivity : Activity() {
         scroll.addView(page)
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         page.addView(header, -1, -2)
-        header.label("Chainline", 28, bold = true, left = true).layoutParams =
+        header.addView(badge(), dp(38), dp(38))
+        header.addView(Space(this), dp(7), 1)
+        header.label("Chainline", 24, bold = true, left = true).layoutParams =
             LinearLayout.LayoutParams(0, -2, 1f)
         if (goals.isNotEmpty()) {
             header.label("＋ Add goal", 15, lavender, true).apply {
@@ -265,11 +294,12 @@ class MainActivity : Activity() {
         val fire = Flame()
         if (name == null) {
             card.space(24)
-            card.addView(fire, dp(180), dp(160))
+            card.addView(badge(), dp(132), dp(132))
             card.label("Start your streak", 27, bold = true)
             card.label("Choose one thing to do every day.\nCheck in when you finish.", 16, muted)
             card.space(26)
             card.label("＋  Add your first goal", 17, Color.BLACK, true).action(lavender, ::addGoal)
+            page.appInfo()
             return
         }
         val history = streak(name)
@@ -400,6 +430,7 @@ class MainActivity : Activity() {
                     .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
             }
         }
+        page.appInfo()
     }
 
     private inner class Flame : View(this@MainActivity) {

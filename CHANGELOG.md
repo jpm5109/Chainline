@@ -1,5 +1,9 @@
 # Release history
 
+## [v1.4](https://github.com/jpm5109/Chainline/releases/tag/v1.4) · App identity
+
+The launcher, dashboard and welcome screen use the badge from the project banner. About Chainline shows the installed version and a link to the creator’s GitHub profile.
+
 ## [v1.3](https://github.com/jpm5109/Chainline/releases/tag/v1.3) · Goal management
 
 Delete a goal with confirmation, see today’s completion count and switch goals from the redesigned list. The adaptive launcher icon combines a flame and a checkmark. Removing the final goal cancels reminders.

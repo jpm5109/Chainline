@@ -2,6 +2,8 @@
 
 Chainline runs offline. The app has no Internet permission, account, advertising, analytics, remote crash reporting or developer-operated server. It sends no goal data to the developer or third parties.
 
+The **Created by @jpm5109** link opens the creator’s public profile in an external browser or GitHub app. Chainline passes only the profile URL. GitHub’s privacy policy applies when you open the link.
+
 ## On this phone
 
 The app stores goal names, all check-in dates and the selected goal in private Android SharedPreferences. Dates use the local calendar. The seven-day display does not limit storage to seven days. Streaks are calculated on the device. Android isolates the files from ordinary apps. Chainline adds no separate encryption or PIN.

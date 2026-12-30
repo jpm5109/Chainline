@@ -2,7 +2,7 @@
 
 # Chainline
 
-[Download v1.3](https://github.com/jpm5109/Chainline/releases/tag/v1.3) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY.md)
+[Download v1.4](https://github.com/jpm5109/Chainline/releases/tag/v1.4) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY.md)
 
 **Development-signed APK** · Android 12+ · Kotlin · Offline
 
