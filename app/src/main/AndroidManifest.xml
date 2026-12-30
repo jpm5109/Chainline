@@ -1,7 +1,7 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.chainline" android:versionCode="6" android:versionName="1.5">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.chainline" android:versionCode="7" android:versionName="1.6">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
-    <application android:label="Chainline by @jpm5109" android:roundIcon="@mipmap/launcher" android:icon="@mipmap/launcher" android:theme="@style/Chainline" android:allowBackup="false">
+    <application android:label="Chainline" android:roundIcon="@mipmap/launcher" android:icon="@mipmap/launcher" android:theme="@style/Chainline" android:allowBackup="false">
         <receiver android:name=".Reminders" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

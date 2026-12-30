@@ -1,5 +1,9 @@
 # Release history
 
+## [v1.6](https://github.com/jpm5109/Chainline/releases/tag/v1.6) · Launcher cleanup
+
+Settings and the launcher both show Chainline. The flame and checkmark sit directly on the purple background. Creator credit stays in About.
+
 ## [v1.5](https://github.com/jpm5109/Chainline/releases/tag/v1.5) · Upright badge and creator credit
 
 The launcher and app now share an upright badge. A compact About row links to the creator’s GitHub profile. Android’s application label includes @jpm5109 while the launcher activity keeps the name Chainline.
