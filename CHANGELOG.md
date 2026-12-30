@@ -1,5 +1,9 @@
 # Release history
 
+## [v1.7](https://github.com/jpm5109/Chainline/releases/tag/v1.7) · Launcher refresh
+
+The launcher uses a new adaptive icon resource with a larger flame and checkmark.
+
 ## [v1.6](https://github.com/jpm5109/Chainline/releases/tag/v1.6) · Launcher cleanup
 
 Settings and the launcher both show Chainline. The flame and checkmark sit directly on the purple background. Creator credit stays in About.
