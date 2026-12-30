@@ -1,45 +1,95 @@
 ![Chainline — Daily goals. Longer streaks. Higher ranks.](docs/banner.svg)
 
-# Chainline
+<p align="center">
+  <strong>One day. One more link.</strong><br>
+  Android 12+ &nbsp; · &nbsp; Native Kotlin &nbsp; · &nbsp; Works offline
+</p>
 
-[Download v1.8](https://github.com/jpm5109/Chainline/releases/tag/v1.8) · [Changes](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Third-party notices](THIRD_PARTY.md)
+<p align="center">
+  <a href="https://github.com/jpm5109/Chainline/releases/latest"><strong>Download Chainline</strong></a>
+  &nbsp; · &nbsp; <a href="CHANGELOG.md">What's new</a>
+  &nbsp; · &nbsp; <a href="PRIVACY.md">Privacy</a>
+  &nbsp; · &nbsp; <a href="SECURITY.md">Security</a>
+</p>
 
-**Development-signed APK** · Android 12+ · Kotlin · Offline
+## Build a streak for each goal
 
-Verify the APK using the security guide before opening it on your phone. If Android asks, allow installation from your download app temporarily and revoke that permission afterward. Install over a matching earlier build to keep your goals. Clearing storage or uninstalling erases progress.
+Chainline is a daily habit tracker that turns consecutive check-ins into ranks. Read for 20 minutes, practice guitar, or take an evening walk. Each goal has its own streak, so missing a walk won’t interrupt your reading streak.
 
-A native Kotlin daily goal tracker for Android 12 and later. Choose a goal, then tap **Check in for today** once you finish it. Tap a row under Daily goals to switch goals. Each goal has a separate streak and a rolling seven-day history.
+The dashboard shows how many goals you’ve finished today. Select a goal to see your last seven days, your current rank, and how many more days you need for the next one.
 
-Tap **Add goal** to create a goal. Each row shows its rank and streak. Tap the trash icon on a row and confirm **Delete goal** to permanently remove that goal and its history. Cancel keeps everything. Removing the last goal stops scheduled reminders until you add another.
+## Get started
 
-The phone's local calendar determines the day. Yesterday's streak stays active until today ends. Missing an entire day resets the current streak. Records live in the app's private storage and are lost on uninstall or clearing app data.
+1. **Install the app.** Follow the APK link in the [latest release notes](https://github.com/jpm5109/Chainline/releases/latest). The APK uses a development certificate. [Verify the checksum and signer](SECURITY.md) before opening it.
+2. **Add a goal.** Tap **Add your first goal** and give it a name you’ll recognize in a reminder.
+3. **Check in.** When you finish, tap **Check in for today**. A flame animation celebrates the check-in, and the button changes to **Done for today**.
+4. **Come back tomorrow.** Tap a row under **Daily goals** to switch goals. Each one counts a maximum of one check-in per local calendar day.
 
-## Build on Linux x86-64
+> [!IMPORTANT]
+> To keep your progress, install updates over the existing app with the same signing certificate. Uninstalling or clearing app storage erases all goals and check-ins. Chainline has no cloud backup or recovery service.
 
-Use Java 21, Bash, curl, zip, unzip and GNU coreutils. Review the Android SDK license before using its tools. From the repository root run
+## How ranks work
+
+Your streak stays active through the end of the day after your last check-in. For example, if you check in on Monday, you have until the end of Tuesday to continue. Miss all of Tuesday and that goal returns to Rookie on Wednesday. Your previous check-ins stay in its history.
+
+| Rank | Consecutive days |
+| --- | ---: |
+| Rookie | 0 |
+| Bronze | 1–2 |
+| Silver | 3–6 |
+| Gold | 7–13 |
+| Platinum | 14–29 |
+| Diamond | 30–59 |
+| Master | 60–99 |
+| Champion | 100–364 |
+| Legend | 365+ |
+
+## Reminders and privacy
+
+Chainline schedules reminders around **8 AM, 2 PM, and 8 PM** in your local time zone. The limit is three notifications per day across all goals. Once you finish every goal, reminders stop for the day. Android battery settings can delay or skip delivery.
+
+- **Control notifications.** On Android 13 or later, allow notifications when prompted if you want reminders. Tap the reminder times below your goals to open Android notification settings.
+- **Keep goals private.** Chainline stores names and check-in dates on your phone. It requires no account or Internet permission. Reminders can show goal names on your lock screen.
+- **Remove a goal.** Tap the trash icon beside it and confirm **Delete goal**. This permanently deletes that goal’s history and leaves your other goals intact.
+
+See the [privacy policy](PRIVACY.md) for details about storage, permissions, and deletion.
+
+## Build and test
+
+On Linux x86-64, install Java 21, Bash, curl, zip, unzip, and GNU coreutils. Review the [Android SDK license](https://developer.android.com/studio/terms) before using the SDK tools.
 
 ```sh
+git clone https://github.com/jpm5109/Chainline.git
+cd Chainline
 bash setup.sh
 bash build.sh
 ```
 
-Setup checks the downloads and extracts Kotlin 2.0.21, Android platform 35 and build tools 35.0.0 into .tools. The build runs the streak tests, compiles Kotlin, packages resources, converts bytecode to DEX and signs build/Chainline.apk with a local development key. Keep .tools/debug.jks to install updates over your previous builds. This key is for debugging only.
+The [setup script](setup.sh) verifies downloads and installs Kotlin 2.0.21, Android Platform 35, and Build Tools 35.0.0 under `.tools/`. The [build script](build.sh) runs the [automated checks](tests/Test.kt), packages the app, and verifies the signature on `build/Chainline.apk`.
 
-## Device smoke test
+Keep `.tools/debug.jks` private and reuse it for local updates. A fresh local key differs from the published APK’s key. Use a separate test device or emulator if you already have the published app installed.
 
-Transfer build/Chainline.apk to a test phone and open it, or use Android platform tools with a connected device.
+<details>
+<summary><strong>Run a device smoke test</strong></summary>
+
+With Android Platform Tools installed and a test device connected, run
 
 ```sh
 adb install -r build/Chainline.apk
 adb shell am start -n dev.chainline/.MainActivity
 ```
 
-Add a goal and check in. Look for a flame burst, a count of one and a disabled completion button. Add a second goal and verify it starts at zero. Reopen the app and select the first goal to verify persistence.
+- Add two goals. Check in on one and confirm it reaches Bronze while the other stays at Rookie.
+- Reopen the app and confirm both goals retain their progress.
+- Tap a reminder to open an unfinished goal. Complete all goals and check that later reminders stay silent.
+- Cancel a deletion, then confirm it. Verify that the other goal keeps its history.
 
-## Ranks and reminders
+</details>
 
-Each goal earns its own rank from its current streak. Rookie starts at zero, Bronze at 1 day, Silver at 3, Gold at 7, Platinum at 14, Diamond at 30, Master at 60, Champion at 100 and Legend at 365. A missed full day returns the goal to Rookie. Earlier check-ins remain in its history.
+## Feedback and security
 
-Allow notifications when prompted on Android 13 or later. Tap the reminder times below the goals to open Android notification settings. Chainline schedules local reminders around 8 AM, 2 PM and 8 PM. Android power management may delay or skip delivery. Each time slot is shared across all goals. Check in on all goals to silence the remaining reminders for the day.
+[Report a bug or suggest a feature](https://github.com/jpm5109/Chainline/issues). For bugs, include your Android version, Chainline version, and steps to reproduce. Remove personal goal names from screenshots. For vulnerabilities, follow the [security reporting guide](SECURITY.md).
 
-For a device check, leave two goals unfinished before a reminder. Verify a single notification opens a pending goal. Complete both goals and check that later reminders stay silent. Reboot and confirm reminders resume the following day.
+---
+
+Created by [@jpm5109](https://github.com/jpm5109) · [Release history](CHANGELOG.md) · [Third-party notices](THIRD_PARTY.md)
