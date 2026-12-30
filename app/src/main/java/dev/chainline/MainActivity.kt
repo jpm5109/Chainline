@@ -1,0 +1,245 @@
+package dev.chainline
+
+import android.animation.ValueAnimator
+import android.app.Activity
+import android.app.AlertDialog
+import android.graphics.*
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.text.InputFilter
+import android.view.*
+import android.widget.*
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import kotlin.math.*
+
+class MainActivity : Activity() {
+    private val prefs by lazy { getSharedPreferences("goals", MODE_PRIVATE) }
+    private val lavender = 0xffc6baff.toInt()
+    private val muted = 0xffd0cce4.toInt()
+    private lateinit var scroll: ScrollView
+    private var shownDay = -1L
+    private fun dp(n: Int) = (n * resources.displayMetrics.density).roundToInt()
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        window.setDecorFitsSystemWindowsCompat()
+        scroll = ScrollView(this).apply {
+            isFillViewport = true
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(0xff413575.toInt(), 0xff141326.toInt(), 0xff142e39.toInt()))
+            setOnApplyWindowInsetsListener { v, i ->
+                v.setPadding(i.systemWindowInsetLeft, i.systemWindowInsetTop,
+                    i.systemWindowInsetRight, i.systemWindowInsetBottom)
+                i
+            }
+        }
+        setContentView(scroll)
+    }
+
+    private fun Window.setDecorFitsSystemWindowsCompat() {
+        if (android.os.Build.VERSION.SDK_INT >= 30) setDecorFitsSystemWindows(false)
+    }
+
+    private val refresh = object : Runnable {
+        override fun run() {
+            if (shownDay != LocalDate.now().toEpochDay()) render()
+            scroll.postDelayed(this, 1000)
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refresh.run()
+    }
+
+    override fun onPause() {
+        scroll.removeCallbacks(refresh)
+        super.onPause()
+    }
+
+    private fun glass(fill: Int? = null) = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(fill ?: 0x26ffffff, fill ?: 0x09ffffff)
+    ).apply {
+        cornerRadius = dp(26).toFloat()
+        setStroke(dp(1), 0x38ffffff)
+    }
+
+    private fun column() = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+        setPadding(dp(18), dp(22), dp(18), dp(22))
+    }
+
+    private fun LinearLayout.label(value: String, size: Int, ink: Int = Color.WHITE,
+                                   bold: Boolean = false, left: Boolean = false) =
+        TextView(this@MainActivity).also {
+            it.text = value
+            it.textSize = size.toFloat()
+            it.setTextColor(ink)
+            it.gravity = if (left) Gravity.START or Gravity.CENTER_VERTICAL else Gravity.CENTER
+            if (bold) it.typeface = Typeface.DEFAULT_BOLD
+            it.setPadding(0, dp(4), 0, dp(4))
+            addView(it, LinearLayout.LayoutParams(-1, -2))
+        }
+
+    private fun LinearLayout.space(height: Int) = addView(Space(context), 1, dp(height))
+
+    private fun TextView.action(fill: Int?, click: () -> Unit) {
+        background = glass(fill)
+        minHeight = dp(54)
+        setOnClickListener { click() }
+    }
+
+    private fun select(name: String) {
+        prefs.edit().putString("selected", name).apply()
+        render()
+        scroll.scrollTo(0, 0)
+    }
+
+    private fun addGoal() {
+        val input = EditText(this).apply {
+            hint = "Read for 20 minutes"
+            isSingleLine = true
+            filters = arrayOf(InputFilter.LengthFilter(60))
+        }
+        val dialog = AlertDialog.Builder(this).setTitle("New daily goal")
+            .setView(FrameLayout(this).apply {
+                setPadding(dp(24), dp(8), dp(24), 0)
+                addView(input)
+            })
+            .setNegativeButton("Cancel", null).setPositiveButton("Add goal", null).show()
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val name = input.text.toString().trim()
+            when {
+                name.isBlank() -> input.error = "Enter a goal"
+                prefs.contains("goal:$name") -> input.error = "Goal already exists"
+                else -> {
+                    prefs.edit().putStringSet("goal:$name", emptySet()).apply()
+                    dialog.dismiss()
+                    select(name)
+                }
+            }
+        }
+    }
+
+    private fun streak(name: String) = Streak(
+        prefs.getStringSet("goal:$name", emptySet())!!.map { it.toLong() }.toSet()
+    )
+
+    private fun render(celebrate: Boolean = false) {
+        val date = LocalDate.now()
+        val today = date.toEpochDay()
+        shownDay = today
+        val goals = prefs.all.keys.filter { it.startsWith("goal:") }.map { it.drop(5) }.sorted()
+        val name = prefs.getString("selected", null) ?: goals.firstOrNull()
+        scroll.removeAllViews()
+        val page = column()
+        scroll.addView(page)
+        page.label("Chainline", 28, bold = true, left = true)
+        page.label(date.format(DateTimeFormatter.ofPattern("EEEE, MMMM d")), 15, muted, left = true)
+        page.space(22)
+        val card = column().apply { background = glass() }
+        page.addView(card, -1, -2)
+        val fire = Flame()
+        if (name == null) {
+            card.space(24)
+            card.addView(fire, dp(180), dp(160))
+            card.label("Start your streak", 27, bold = true)
+            card.label("Choose one thing to do every day.\nCheck in when you finish.", 16, muted)
+            card.space(26)
+            card.label("＋  Add your first goal", 17, Color.BLACK, true).action(lavender, ::addGoal)
+            return
+        }
+        val history = streak(name)
+        val count = history.current(today)
+        val done = today in history.days
+        card.label(name, 22, bold = true)
+        card.addView(fire, dp(180), dp(144))
+        val number = card.label(count.toString(), 56, bold = true)
+        card.label("DAY STREAK", 13, lavender, true).letterSpacing = 0.16f
+        card.space(18)
+        val week = LinearLayout(this)
+        card.addView(week, -1, -2)
+        for (offset in 6 downTo 0) {
+            val day = date.minusDays(offset.toLong())
+            val checked = day.toEpochDay() in history.days
+            val cell = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            week.addView(cell, LinearLayout.LayoutParams(0, -2, 1f))
+            cell.label(day.format(DateTimeFormatter.ofPattern("EEEEE")), 12, muted)
+            val mark = cell.label(if (checked) "✓" else day.dayOfMonth.toString(),
+                14, if (checked) Color.BLACK else Color.WHITE, true)
+            mark.contentDescription = "$day " + if (checked) "completed" else "open"
+            if (checked || offset == 0) mark.background = glass(if (checked) lavender else null)
+        }
+        card.space(22)
+        val button = card.label(if (done) "✓  Done for today" else "✓  Check in for today",
+            17, Color.BLACK, true)
+        button.action(if (done) 0xff8de6ce.toInt() else lavender) {
+            val now = LocalDate.now().toEpochDay()
+            val updated = streak(name).complete(now)
+            prefs.edit().putStringSet("goal:$name", updated.days.map { it.toString() }.toSet()).apply()
+            button.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+            render(true)
+        }
+        button.isClickable = !done
+        if (celebrate) {
+            fire.burst()
+            number.scaleX = 0.6f
+            number.scaleY = 0.6f
+            number.animate().scaleX(1f).scaleY(1f).setDuration(550)
+                .setInterpolator(android.view.animation.OvershootInterpolator()).start()
+            number.announceForAccessibility("$count day streak")
+        }
+        page.space(22)
+        page.label("Daily goals", 20, bold = true, left = true)
+        for (goal in goals) {
+            page.space(10)
+            val record = streak(goal)
+            val status = if (today in record.days) "✓" else "○"
+            val row = page.label("$status   $goal   ·   ${record.current(today)}d", 16,
+                if (goal == name) lavender else Color.WHITE, true)
+            row.action(if (goal == name) 0x334f49cc else null) { select(goal) }
+        }
+        page.space(12)
+        page.label("＋  Add goal", 16, lavender, true).action(null, ::addGoal)
+    }
+
+    private inner class Flame : View(this@MainActivity) {
+        private val icon = getDrawable(applicationInfo.icon)!!
+        private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        private var phase = 1f
+
+        fun burst() {
+            ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = 1050
+                addUpdateListener {
+                    phase = it.animatedValue as Float
+                    invalidate()
+                }
+                start()
+            }
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            val r = height / 2f
+            canvas.translate(width / 2f, r)
+            paint.shader = RadialGradient(0f, 0f, r, 0x88ff7743.toInt(), 0x00ff7743, Shader.TileMode.CLAMP)
+            canvas.drawCircle(0f, 0f, r, paint)
+            paint.shader = null
+            if (phase < 1f) for (i in 0..17) {
+                val angle = i * PI / 9
+                val distance = r * (0.35 + phase * (0.6 + i % 3 * 0.12))
+                paint.color = if (i % 2 == 0) lavender else 0xffffcd67.toInt()
+                paint.alpha = ((1 - phase) * 255).toInt()
+                canvas.drawCircle((cos(angle) * distance).toFloat(),
+                    (sin(angle) * distance).toFloat(), dp(3).toFloat(), paint)
+            }
+            paint.alpha = 255
+            val size = (r * (0.74 + sin(phase * PI * 3) * (1 - phase) * 0.31)).toInt()
+            icon.setBounds(-size, -size, size, size)
+            icon.draw(canvas)
+        }
+    }
+}
