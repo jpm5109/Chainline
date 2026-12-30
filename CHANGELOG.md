@@ -1,5 +1,9 @@
 # Release history
 
+## [v1.8](https://github.com/jpm5109/Chainline/releases/tag/v1.8) · Cold-start animation
+
+A smaller circular splash icon lifts to reveal “One day. One more link.” before the dashboard fades in. Tap to skip. The custom animation runs only on the first activity launch per process and respects disabled Android animations.
+
 ## [v1.7](https://github.com/jpm5109/Chainline/releases/tag/v1.7) · Launcher refresh
 
 The launcher uses a new adaptive icon resource with a larger flame and checkmark.

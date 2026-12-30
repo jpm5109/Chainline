@@ -19,6 +19,12 @@ import java.time.format.DateTimeFormatter
 import kotlin.math.*
 
 class MainActivity : Activity() {
+    private companion object {
+        // Survives rotation and activity recreation, resets when Android ends the process.
+        var firstLaunch = true
+    }
+
+    private var intro: android.window.SplashScreenView? = null
     private val prefs by lazy { getSharedPreferences("goals", MODE_PRIVATE) }
     private val lavender = 0xffc6baff.toInt()
     private val muted = 0xffd0cce4.toInt()
@@ -40,6 +46,53 @@ class MainActivity : Activity() {
             }
         }
         setContentView(scroll)
+        if (firstLaunch && ValueAnimator.areAnimatorsEnabled()) {
+            splashScreen.setOnExitAnimationListener { splash ->
+                if (!isFinishing && !isDestroyed && scroll.isShown) {
+                    animateLaunch(splash)
+                } else {
+                    splash.remove()
+                }
+            }
+        }
+        firstLaunch = false
+    }
+
+    private fun animateLaunch(splash: android.window.SplashScreenView) {
+        val icon = splash.iconView
+        if (icon == null || !ValueAnimator.areAnimatorsEnabled()) {
+            splash.remove()
+            return
+        }
+        intro = splash
+        val line = TextView(this).apply {
+            text = "One day. One more link."
+            textSize = 18f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setTextColor(lavender)
+            gravity = Gravity.CENTER
+            setPadding(dp(16), 0, dp(16), 0)
+            alpha = 0f
+        }
+        val lift = dp(28).toFloat()
+        val center = icon.y + icon.height / 2f
+        val offset = minOf(dp(76).toFloat(), splash.height * 0.18f)
+        line.translationY = center - splash.height / 2f + offset + dp(12)
+        splash.addView(line, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER))
+        icon.animate().translationYBy(-lift).scaleX(0.84f).scaleY(0.84f)
+            .setDuration(360).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        line.animate().alpha(1f).translationYBy(-dp(12).toFloat())
+            .setStartDelay(140).setDuration(300).start()
+        splash.setOnClickListener { finishIntro() }
+        splash.animate().alpha(0f).setStartDelay(1120).setDuration(260)
+            .withEndAction { finishIntro() }.start()
+    }
+
+    private fun finishIntro() {
+        val splash = intro ?: return
+        intro = null
+        splash.animate().cancel()
+        splash.remove()
     }
 
     private val refresh = object : Runnable {
@@ -73,6 +126,7 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        finishIntro()
         scroll.removeCallbacks(refresh)
         super.onPause()
     }
