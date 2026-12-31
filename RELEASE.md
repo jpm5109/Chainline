@@ -1,10 +1,16 @@
-## Keep your streaks when you reinstall
+## Choose when Chainline reminds you
 
-Chainline v1.10 adds password-protected backup files, local profiles with photos or avatars, and a floating translucent menu with smoother transitions and a larger close button. Feedback and creator links open in your browser. This edition works offline without an account or Internet permission.
+Open **Menu → Reminders**, tap each time you want to change, then choose **Save schedule**. Your dashboard shows the new times in your phone’s clock format.
+
+- Keep the default 8 AM, 2 PM and 8 PM schedule or choose three distinct local times.
+- Receive up to three reminders a day across all goals. Finish every goal to silence reminders for the rest of the day.
+- Each reminder uses an Android alarm and a backup job. Allow notifications when prompted. No special alarm access is required. Battery restrictions can delay delivery.
+
+The Reminders screen now contains only schedule controls. Custom times stay on your device and are excluded from exported backups.
 
 ### Install or update
 
-Download **Chainline-1.10.apk** from Assets. Verify it with **SHA256SUMS** and the [signer fingerprint](https://github.com/jpm5109/Chainline/blob/v1.10/SECURITY.md). Install over your existing Chainline app to keep your progress. Uninstalling first erases local data.
+Download **Chainline-1.11.apk** from Assets. Verify it with **SHA256SUMS** and the [signer fingerprint](https://github.com/jpm5109/Chainline/blob/v1.11/SECURITY.md). Install over your existing Chainline app to keep your progress. Uninstalling first erases local data.
 
 ### Back up before uninstalling
 
@@ -17,8 +23,8 @@ A lost passphrase cannot be reset. Backups are manual and exclude reminder setti
 
 ### Build details
 
-Android 12+ · Version code 11 · Target API 35 · Development certificate
+Android 12+ · Version code 15 · Target API 35 · Development certificate
 
-Streak, rank, reminder, goal removal and encrypted backup tests passed. The APK signature was verified. The menu animations still need visual testing on a phone.
+Streak, rank, reminder, goal removal and encrypted backup tests passed. The APK signature was verified. The custom time picker and background delivery of this build still need device testing.
 
-[Privacy](https://github.com/jpm5109/Chainline/blob/v1.10/PRIVACY.md) · [Security](https://github.com/jpm5109/Chainline/blob/v1.10/SECURITY.md) · [Changes](https://github.com/jpm5109/Chainline/blob/v1.10/CHANGELOG.md) · [Third-party notices](https://github.com/jpm5109/Chainline/blob/v1.10/THIRD_PARTY.md)
+[Privacy](https://github.com/jpm5109/Chainline/blob/v1.11/PRIVACY.md) · [Security](https://github.com/jpm5109/Chainline/blob/v1.11/SECURITY.md) · [Changes](https://github.com/jpm5109/Chainline/blob/v1.11/CHANGELOG.md) · [Third-party notices](https://github.com/jpm5109/Chainline/blob/v1.11/THIRD_PARTY.md)

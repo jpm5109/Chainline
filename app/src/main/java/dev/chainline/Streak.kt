@@ -22,20 +22,41 @@ enum class Rank(val day: Int, val tint: Long) {
     }
 }
 
-object Schedule {
-    val hours = listOf(8, 14, 20)
+class Schedule(val minutes: List<Int> = defaults) {
+    companion object {
+        val defaults = listOf(480, 840, 1200)
+        fun valid(times: List<Int>) = times.size == 3 && times.all { it in 0..1439 } &&
+            times.zipWithNext().all { (a, b) -> a < b }
+    }
 
-    fun next(now: java.time.ZonedDateTime): java.time.ZonedDateTime {
+    init { require(valid(minutes)) }
+
+    data class Reminder(val index: Int, val time: java.time.ZonedDateTime) {
+        // Preserve v1.10 slot IDs across upgrades and edits, even if the clock time changes.
+        val slot = time.toLocalDate().toEpochDay() * 24 + defaults[index] / 60
+    }
+
+    private fun at(day: java.time.LocalDate, zone: java.time.ZoneId, index: Int): Reminder {
+        val local = day.atStartOfDay().plusMinutes(minutes[index].toLong())
+        // Move times in a daylight-saving gap to the first valid instant.
+        val transition = zone.rules.getTransition(local)
+        val time = if (transition?.isGap == true) transition.dateTimeAfter else local
+        return Reminder(index, time.atZone(zone))
+    }
+
+    fun upcoming(now: java.time.ZonedDateTime) = minutes.indices.map { index ->
         val date = now.toLocalDate()
-        return hours.map { date.atTime(it, 0).atZone(now.zone) }.firstOrNull { it > now }
-            ?: date.plusDays(1).atTime(hours.first(), 0).atZone(now.zone)
+        val today = at(date, now.zone, index)
+        if (today.time.isAfter(now)) today else at(date.plusDays(1), now.zone, index)
+    }.sortedBy { it.time }
+
+    fun catchUp(now: java.time.ZonedDateTime, planned: Long): Reminder? {
+        val current = minutes.indices.map { at(now.toLocalDate(), now.zone, it) }
+            .lastOrNull { !it.time.isAfter(now) } ?: return null
+        return current.takeIf { planned in 0..it.slot && now.isBefore(it.time.plusHours(4)) }
     }
 
-    fun due(now: java.time.ZonedDateTime, slot: Long, last: Long, pending: Int): Boolean {
-        val hour = hours.lastOrNull { it <= now.hour } ?: return false
-        val current = now.toLocalDate().toEpochDay() * 24 + hour
-        return pending > 0 && current == slot && slot > last && now.hour < hour + 4
-    }
+    fun due(reminder: Reminder, last: Long, pending: Int) = pending > 0 && reminder.slot > last
 }
 
 fun selectionAfterRemoval(goals: List<String>, selected: String?, removed: String): String? {

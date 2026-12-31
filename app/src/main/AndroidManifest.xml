@@ -1,7 +1,8 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.chainline" android:versionCode="11" android:versionName="1.10">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="dev.chainline" android:versionCode="15" android:versionName="1.11">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application android:usesCleartextTraffic="false" android:label="Chainline" android:roundIcon="@drawable/chainline_icon" android:icon="@drawable/chainline_icon" android:theme="@style/Chainline" android:allowBackup="false">
+        <service android:name=".ReminderJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true"/>
         <receiver android:name=".Reminders" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>

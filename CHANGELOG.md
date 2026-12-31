@@ -1,5 +1,9 @@
 # Release history
 
+## [v1.11](https://github.com/jpm5109/Chainline/releases/tag/v1.11) · Custom reminder times
+
+Choose three daily times to the minute and see the saved schedule on the dashboard. Each time has its own background alarm and backup job. Reminders stop after all goals are complete. The public Reminders screen focuses on scheduling and removes the preview diagnostics and device-specific instructions.
+
 ## [v1.10](https://github.com/jpm5109/Chainline/releases/tag/v1.10) · Offline backups and floating menu
 
 The menu floats above the dashboard with a translucent background and a larger circular close button. Profile, backup, feedback and About screens share the same navigation. This offline edition includes password-protected phone backups and removes cloud accounts and Internet permission.

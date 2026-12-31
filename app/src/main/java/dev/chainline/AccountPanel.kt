@@ -1,6 +1,7 @@
 package dev.chainline
 
 import android.app.Activity
+import android.app.TimePickerDialog
 import android.content.Intent
 import android.graphics.*
 import android.graphics.drawable.GradientDrawable
@@ -152,6 +153,7 @@ class AccountPanel(private val host: Activity, private val vault: Vault, private
             avatar = vault.text("avatar").ifBlank { avatars.first() }
             profile()
         }
+        button("Reminders") { reminderSettings() }
         text("YOUR DATA", 12, accent, true)
         button("Encrypted backup & restore") { backups() }
         text("Save a backup before uninstalling. Changes stay on this phone until you back up.", 14)
@@ -171,6 +173,58 @@ class AccountPanel(private val host: Activity, private val vault: Vault, private
             text("One day. One more link.\nTrack goals offline and protect your history with encrypted backups.")
             button("Creator on GitHub  ↗", true) { link("https://github.com/jpm5109") }
             button("Project & releases  ↗") { link("https://github.com/jpm5109/Chainline") }
+        }
+    }
+
+    fun reminderSettings() {
+        title("Reminders")
+        text("Daily schedule", 21, Color.WHITE, true)
+        text("Choose three local times. Reminders stop when you finish all your goals for the day.")
+        val times = Reminders.times(vault).toMutableList()
+        val labels = listOf("First", "Second", "Third")
+        val rows = mutableListOf<TextView>()
+        fun updateRows() {
+            rows.forEachIndexed { index, row ->
+                val time = Reminders.format(host, times[index])
+                row.text = "${labels[index]}     ·     $time"
+                row.contentDescription = "Change ${labels[index].lowercase()} reminder, $time"
+            }
+        }
+        times.indices.forEach { index ->
+            val row = text("", 18, Color.WHITE, true).apply {
+                minHeight = dp(60)
+                gravity = Gravity.CENTER
+                isFocusable = true
+                background = surface(0x16ffffff)
+                layoutParams = LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }
+                setOnClickListener {
+                    val current = times[index]
+                    TimePickerDialog(host, { _, hour, minute ->
+                        val selected = hour * 60 + minute
+                        if (selected != current && selected in times) {
+                            note("Choose a different time for each reminder.")
+                        } else {
+                            times[index] = selected
+                            times.sort()
+                            updateRows()
+                        }
+                    }, current / 60, current % 60, android.text.format.DateFormat.is24HourFormat(host)).show()
+                }
+            }
+            rows.add(row)
+        }
+        updateRows()
+        text("Tap a time to change it. Android may deliver reminders a little later.", 14)
+        button("Save schedule", true) {
+            Reminders.save(host, times)
+            refresh()
+            menu()
+            note("Reminder times saved")
+        }
+        button("Reset to defaults") {
+            times.clear()
+            times.addAll(Schedule.defaults)
+            updateRows()
         }
     }
 

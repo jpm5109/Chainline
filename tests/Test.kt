@@ -22,25 +22,53 @@ fun main() {
     check(Rank.at(next.current(11)) == Rank.Rookie)
     println("Rank boundaries and reset passed")
     val start = ZonedDateTime.parse("2026-03-07T00:00:00-05:00[America/New_York]")
+    val defaults = Schedule()
     val base = start.toLocalDate().toEpochDay() * 24
-    var last = -1L
-    val sent = mutableListOf<Int>()
-    for (hour in 0..23) repeat(3) {
-        val now = start.plusHours(hour.toLong())
-        val slot = base + hour
-        if (Schedule.due(now, slot, last, 5)) {
-            sent.add(hour)
-            last = slot
+    val queued = defaults.upcoming(start)
+    check(queued.map { it.time.hour } == listOf(8, 14, 20))
+    check(queued.map { it.slot } == listOf(base + 8, base + 14, base + 20))
+    check(defaults.catchUp(start.plusHours(14), base + 8) == queued[1])
+    check(defaults.catchUp(start.plusHours(18), base + 14) == null)
+    check(defaults.catchUp(start.plusHours(14), -1) == null)
+    check(!defaults.due(queued[0], -1, 0))
+    check(!defaults.due(queued[1], base + 14, 3))
+    check(defaults.upcoming(start.plusHours(21)).first().time.offset.totalSeconds == -14400)
+    check(!Schedule.valid(listOf(0, 0, 600)))
+    check(!Schedule.valid(listOf(60, 120, 1440)))
+    check(!Schedule.valid(listOf(60, 5, 180)))
+    check(!Schedule.valid(listOf(-1, 2, 3)))
+    check(!Schedule.valid(listOf(5, 10)))
+    val custom = Schedule(listOf(0, 14*60+17, 1439))
+    val local = ZonedDateTime.parse("2026-05-09T00:00:00+05:30[Asia/Kolkata]")
+    val afternoon = local.plusMinutes(857)
+    val plan = custom.upcoming(local.minusSeconds(1))
+    check(plan[1].time == afternoon)
+    check(custom.catchUp(afternoon.minusSeconds(1), plan[1].slot) == null)
+    check(custom.catchUp(afternoon.plusMinutes(18), plan[1].slot) == plan[1])
+    check(custom.upcoming(local.plusMinutes(1439)).first().time == local.plusDays(1))
+    val changed = Schedule(listOf(541, 929, 1300))
+    check(!changed.due(changed.upcoming(start)[0], queued[0].slot, 1))
+    val spring = Schedule(listOf(150, 230, 900))
+    check(spring.upcoming(start.plusDays(1)).first().time.toLocalTime().toString() == "03:00")
+    val fall = ZonedDateTime.parse("2026-11-01T01:30:00-04:00[America/New_York]")
+    val overlap = Schedule(listOf(90, 480, 1200))
+    check(overlap.upcoming(fall).first().index == 1)
+    for (schedule in listOf(defaults, custom, changed)) {
+        var planned = schedule.upcoming(local.minusSeconds(1)).first().slot
+        var last = -1L
+        val sent = mutableListOf<Int>()
+        for (minute in 0..1439) repeat(2) {
+            val now = local.plusMinutes(minute.toLong())
+            val due = schedule.catchUp(now, planned)
+            if (due != null && schedule.due(due, last, 3)) {
+                last = due.slot
+                sent.add(minute)
+            }
+            planned = schedule.upcoming(now).first().slot
         }
+        check(sent == schedule.minutes)
     }
-    check(sent == listOf(8, 14, 20))
-    check(!Schedule.due(start.plusHours(8), base + 8, -1, 0))
-    check(!Schedule.due(start.plusHours(15), base + 8, -1, 1))
-    check(Schedule.due(start.plusHours(15), base + 14, -1, 1))
-    val times = generateSequence(start, Schedule::next).drop(1).take(4).toList()
-    check(times.map { it.hour } == listOf(8, 14, 20, 8))
-    check(times.last().dayOfMonth == 8 && times.last().offset.totalSeconds == -14400)
-    println("Reminder cap, completion, delay and daylight saving checks passed")
+    println("Custom schedules, daily cap, skipped alarms, edits, completion, DST and midnight passed")
     val goals = listOf("Read", "Run", "Swim")
     check(selectionAfterRemoval(goals, "Run", "Read") == "Run")
     check(selectionAfterRemoval(goals, "Run", "Run") == "Read")

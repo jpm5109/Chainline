@@ -1,4 +1,4 @@
-# Privacy and data handling • Chainline 1.10
+# Privacy and data handling • Chainline 1.11
 
 ## Device storage
 
@@ -14,7 +14,7 @@ This build has no Internet permission. The system file picker may offer third-pa
 
 ## Notifications and external links
 
-Android 13+ asks for notification permission. Boot access reschedules reminders. Goal names can appear on the lock screen, in notification history or on connected devices. Disable notifications or hide previews for privacy.
+Android 13+ asks for notification permission. Chainline uses Android’s inexact alarms and scheduled jobs without special alarm access. Custom reminder times stay in encrypted local storage and are excluded from exported backups. Boot access reschedules reminders. Scheduled and posted reminder slots stay on the device. Goal names can appear on the lock screen, in notification history or on connected devices. Disable notifications or hide previews for privacy.
 
 Creator links and feedback drafts open externally on GitHub. Chainline supplies a generic template without your goals or profile. GitHub issues are public. Review text and screenshots before posting and use private reporting for security issues.
 

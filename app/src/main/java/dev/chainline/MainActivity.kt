@@ -480,12 +480,10 @@ class MainActivity : Activity() {
             row.addView(trash, dp(48), dp(48))
         }
         page.space(18)
-        page.label("Daily reminders  ·  8 AM, 2 PM, 8 PM", 14, muted).apply {
+        val times = Reminders.times(prefs).joinToString("  ·  ") { Reminders.format(this, it) }
+        page.label("Daily reminders\n$times", 14, muted).apply {
             minHeight = dp(48)
-            setOnClickListener {
-                startActivity(android.content.Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
-            }
+            setOnClickListener { accounts.reminderSettings() }
         }
     }
 

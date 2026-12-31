@@ -26,7 +26,7 @@ The dashboard shows how many goals you’ve finished today. Select a goal to see
 4. **Come back tomorrow.** Tap a row under **Daily goals** to switch goals. Each one counts a maximum of one check-in per local calendar day.
 
 > [!IMPORTANT]
-> To keep your progress, install updates over the existing app with the same signing certificate. Uninstalling or clearing app storage erases all goals and check-ins. In the 1.10, save and verify an encrypted backup before uninstalling. Versions through 1.8 have no recovery service.
+> To keep your progress, install updates over the existing app with the same signing certificate. Uninstalling or clearing app storage erases all goals and check-ins. Save and verify an encrypted backup before uninstalling. Versions through 1.8 have no recovery service.
 
 ## How ranks work
 
@@ -46,15 +46,16 @@ Your streak stays active through the end of the day after your last check-in. Fo
 
 ## Reminders and privacy
 
-Chainline schedules reminders around **8 AM, 2 PM, and 8 PM** in your local time zone. The limit is three notifications per day across all goals. Once you finish every goal, reminders stop for the day. Android battery settings can delay or skip delivery.
+Open **Menu → Reminders** or tap the schedule below your goals. Tap a time, choose the hour and minute, then select **Save schedule**. Chainline sorts the three times and displays them using your phone’s clock format. To return to **8 AM, 2 PM and 8 PM**, select **Reset to defaults** and save.
 
-- **Control notifications.** On Android 13 or later, allow notifications when prompted if you want reminders. Tap the reminder times below your goals to open Android notification settings.
+- **Daily limit.** Chainline sends up to three reminders across all goals, only while goals remain unfinished. Editing a reminder after it has fired won’t repeat it that day.
+- **Delivery.** On Android 13 or later, allow notifications when prompted. Chainline schedules each reminder in local time with a wakeup alarm and a backup job. No special alarm access is required. Android may delay or skip delivery to conserve battery. After a force stop, reopen the app.
 - **Keep goals private.** Chainline stores names and check-in dates on your phone. Daily tracking needs no account. This offline build requests no Internet permission. Reminders can show goal names on your lock screen.
 - **Remove a goal.** Tap the trash icon beside it and confirm **Delete goal**. This permanently deletes that goal’s history and leaves your other goals intact.
 
 See the [privacy policy](PRIVACY.md) for details about storage, permissions, and deletion.
 
-## Profile and backups · 1.10
+## Profile and backups
 
 Open the menu to edit your profile, choose a photo or avatar, report an issue, or view About.
 
