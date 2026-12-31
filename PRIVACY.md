@@ -1,4 +1,4 @@
-# Privacy and data handling • Chainline 1.11
+# Privacy and data handling • Chainline 1.11.1
 
 ## Device storage
 

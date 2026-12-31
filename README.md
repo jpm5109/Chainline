@@ -49,7 +49,7 @@ Your streak stays active through the end of the day after your last check-in. Fo
 Open **Menu → Reminders** or tap the schedule below your goals. Tap a time, choose the hour and minute, then select **Save schedule**. Chainline sorts the three times and displays them using your phone’s clock format. To return to **8 AM, 2 PM and 8 PM**, select **Reset to defaults** and save.
 
 - **Daily limit.** Chainline sends up to three reminders across all goals, only while goals remain unfinished. Editing a reminder after it has fired won’t repeat it that day.
-- **Delivery.** On Android 13 or later, allow notifications when prompted. Chainline schedules each reminder in local time with a wakeup alarm and a backup job. No special alarm access is required. Android may delay or skip delivery to conserve battery. After a force stop, reopen the app.
+- **Delivery.** On Android 13 or later, allow notifications when prompted. Chainline schedules each reminder in local time with a wakeup alarm and a backup job. No special alarm access is required. Android may delay or skip delivery to conserve battery. Swiping away the app normally leaves reminders scheduled, but some phones restrict background launches. If reminders only appear when you reopen the app, check whether your phone allows background activity for Chainline. After a force stop, reopen the app.
 - **Keep goals private.** Chainline stores names and check-in dates on your phone. Daily tracking needs no account. This offline build requests no Internet permission. Reminders can show goal names on your lock screen.
 - **Remove a goal.** Tap the trash icon beside it and confirm **Delete goal**. This permanently deletes that goal’s history and leaves your other goals intact.
 

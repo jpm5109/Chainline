@@ -14,12 +14,14 @@ class ReminderJob : JobService() {
     companion object {
         fun queue(context: Context, id: Int, target: Long): Boolean {
             val scheduler = context.getSystemService(JobScheduler::class.java)
-            if (scheduler.getPendingJob(id)?.extras?.getLong("target") == target) return true
-            val delay = (target - System.currentTimeMillis()).coerceAtLeast(1L)
+            val previous = scheduler.getPendingJob(id)
+            if (previous != null && previous.isPersisted && previous.extras.getLong("target") == target) return true
+            val window = Schedule.JobWindow(target, System.currentTimeMillis())
             val job = JobInfo.Builder(id, ComponentName(context, ReminderJob::class.java))
                 .setExtras(PersistableBundle().apply { putLong("target", target) })
-                .setMinimumLatency(delay)
-                .setOverrideDeadline(delay + 60000L)
+                .setPersisted(true)
+                .setMinimumLatency(window.delay)
+                .setOverrideDeadline(window.deadline)
                 .build()
             return scheduler.schedule(job) == JobScheduler.RESULT_SUCCESS
         }

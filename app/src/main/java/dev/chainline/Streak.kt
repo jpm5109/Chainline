@@ -44,6 +44,12 @@ class Schedule(val minutes: List<Int> = defaults) {
         return Reminder(index, time.atZone(zone))
     }
 
+    // The deadline is a request. Android may still defer jobs under power restrictions.
+    data class JobWindow(val target: Long, val now: Long) {
+        val delay = (target - now).coerceAtLeast(1L)
+        val deadline = delay + 5000L
+    }
+
     fun upcoming(now: java.time.ZonedDateTime) = minutes.indices.map { index ->
         val date = now.toLocalDate()
         val today = at(date, now.zone, index)

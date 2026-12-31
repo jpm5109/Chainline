@@ -1,16 +1,12 @@
-## Choose when Chainline reminds you
+## More reliable background reminders
 
-Open **Menu → Reminders**, tap each time you want to change, then choose **Save schedule**. Your dashboard shows the new times in your phone’s clock format.
+This update addresses custom reminders that appeared only after reopening Chainline. It saves the next reminder alongside your schedule, posts due notifications before scheduling future ones, and requests a faster backup job.
 
-- Keep the default 8 AM, 2 PM and 8 PM schedule or choose three distinct local times.
-- Receive up to three reminders a day across all goals. Finish every goal to silence reminders for the rest of the day.
-- Each reminder uses an Android alarm and a backup job. Allow notifications when prompted. No special alarm access is required. Battery restrictions can delay delivery.
-
-The Reminders screen now contains only schedule controls. Custom times stay on your device and are excluded from exported backups.
+Keep your existing reminder times. No additional permissions are required. Android power restrictions can still delay notifications. After a force stop, reopen Chainline to resume reminders.
 
 ### Install or update
 
-Download **Chainline-1.11.apk** from Assets. Verify it with **SHA256SUMS** and the [signer fingerprint](https://github.com/jpm5109/Chainline/blob/v1.11/SECURITY.md). Install over your existing Chainline app to keep your progress. Uninstalling first erases local data.
+Download **Chainline-1.11.1.apk** from Assets. Verify it with **SHA256SUMS** and the [signer fingerprint](https://github.com/jpm5109/Chainline/blob/v1.11.1/SECURITY.md). Install over your existing Chainline app to keep your progress. Uninstalling first erases local data.
 
 ### Back up before uninstalling
 
@@ -23,8 +19,8 @@ A lost passphrase cannot be reset. Backups are manual and exclude reminder setti
 
 ### Build details
 
-Android 12+ · Version code 15 · Target API 35 · Development certificate
+Android 12+ · Version code 16 · Target API 35 · Development certificate
 
-Streak, rank, reminder, goal removal and encrypted backup tests passed. The APK signature was verified. The custom time picker and background delivery of this build still need device testing.
+Automated checks passed for saved schedules, duplicate prevention, daily limits, streaks, ranks and encrypted backups. Background delivery was confirmed on a Redmi Turbo 5 after swiping Chainline away from Recent apps.
 
-[Privacy](https://github.com/jpm5109/Chainline/blob/v1.11/PRIVACY.md) · [Security](https://github.com/jpm5109/Chainline/blob/v1.11/SECURITY.md) · [Changes](https://github.com/jpm5109/Chainline/blob/v1.11/CHANGELOG.md) · [Third-party notices](https://github.com/jpm5109/Chainline/blob/v1.11/THIRD_PARTY.md)
+[Privacy](https://github.com/jpm5109/Chainline/blob/v1.11.1/PRIVACY.md) · [Security](https://github.com/jpm5109/Chainline/blob/v1.11.1/SECURITY.md) · [Changes](https://github.com/jpm5109/Chainline/blob/v1.11.1/CHANGELOG.md) · [Third-party notices](https://github.com/jpm5109/Chainline/blob/v1.11.1/THIRD_PARTY.md)

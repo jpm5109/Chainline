@@ -69,6 +69,19 @@ fun main() {
         check(sent == schedule.minutes)
     }
     println("Custom schedules, daily cap, skipped alarms, edits, completion, DST and midnight passed")
+    // Simulate a fresh process with only the persisted schedule and slot IDs.
+    val saved = "0,857,1439"
+    val persistedSlot = Schedule(saved.split(",").map(String::toInt))
+        .upcoming(afternoon.minusMinutes(2)).first().slot
+    val cold = Schedule(saved.split(",").map(String::toInt))
+    val alarm = cold.catchUp(afternoon.plusSeconds(3), persistedSlot)!!
+    check(alarm.time == afternoon && cold.due(alarm, -1L, 2))
+    val job = cold.catchUp(afternoon.plusSeconds(5), persistedSlot)!!
+    check(!cold.due(job, alarm.slot, 2))
+    val window = Schedule.JobWindow(120000, 60000)
+    check(window.delay == 60000L && window.deadline == 65000L)
+    check(Schedule.JobWindow(1000, 1001).delay == 1L)
+    println("Cold schedule reload, backup timing and duplicate suppression passed")
     val goals = listOf("Read", "Run", "Swim")
     check(selectionAfterRemoval(goals, "Run", "Read") == "Run")
     check(selectionAfterRemoval(goals, "Run", "Run") == "Read")

@@ -1,5 +1,9 @@
 # Release history
 
+## [v1.11.1](https://github.com/jpm5109/Chainline/releases/tag/v1.11.1) · Background delivery
+
+Saves the next reminder with custom times, posts due reminders before scheduling later ones and asks Android to run the backup job sooner. Android can still defer delivery.
+
 ## [v1.11](https://github.com/jpm5109/Chainline/releases/tag/v1.11) · Custom reminder times
 
 Choose three daily times to the minute and see the saved schedule on the dashboard. Each time has its own background alarm and backup job. Reminders stop after all goals are complete. The public Reminders screen focuses on scheduling and removes the preview diagnostics and device-specific instructions.

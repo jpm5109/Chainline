@@ -24,7 +24,10 @@ class Reminders : BroadcastReceiver() {
             require(Schedule.valid(times))
             val prefs = Vault.get(context)
             if (times == Reminders.times(prefs)) return
-            prefs.edit().putString("reminderTimes", times.joinToString(",")).remove("planned").apply()
+            // Commit the next slot together with the settings so a cold start can recover it.
+            val next = Schedule(times).upcoming(ZonedDateTime.now()).first()
+            prefs.edit().putString("reminderTimes", times.joinToString(","))
+                .putLong("planned", next.slot).apply()
             // Drop backup jobs for the previous clock times before queuing replacements.
             val jobs = context.getSystemService(JobScheduler::class.java)
             repeat(6) { jobs.cancel(it) }
@@ -44,7 +47,8 @@ class Reminders : BroadcastReceiver() {
             manager.createNotificationChannel(NotificationChannel(
                 CHANNEL, "Daily check-ins", NotificationManager.IMPORTANCE_HIGH))
             fun alarm(code: Int) = PendingIntent.getBroadcast(context, code,
-                Intent(context, Reminders::class.java), PendingIntent.FLAG_IMMUTABLE)
+                Intent(context, Reminders::class.java).addFlags(Intent.FLAG_RECEIVER_FOREGROUND),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             if (prefs.keys.none { it.startsWith("goal:") }) {
                 val jobs = context.getSystemService(JobScheduler::class.java)
                 repeat(6) {
@@ -58,7 +62,11 @@ class Reminders : BroadcastReceiver() {
             val planned = prefs.getLong("planned", if (upgrading) 0L else -1L)
             val schedule = Schedule(times(prefs))
             val due = schedule.catchUp(now, planned)
+            // Post first. A cold receiver must not wait for six scheduler calls.
+            val retry = due != null && (!enabled(context) || !deliver(context, prefs, schedule, due))
             val upcoming = schedule.upcoming(now)
+            val target = if (retry && due != null) due.slot else upcoming.first().slot
+            if (target != planned) prefs.edit().putLong("planned", target).apply()
             for (next in upcoming) {
                 val code = next.index * 2
                 val time = next.time.toInstant().toEpochMilli()
@@ -67,13 +75,6 @@ class Reminders : BroadcastReceiver() {
                 val parity = (next.time.toLocalDate().toEpochDay() and 1L).toInt()
                 ReminderJob.queue(context, code + parity, time)
             }
-            // Keep a blocked slot eligible if permission is restored within its window.
-            if (due != null && (!enabled(context) || !deliver(context, prefs, schedule, due))) {
-                if (planned != due.slot) prefs.edit().putLong("planned", due.slot).apply()
-                return
-            }
-            val target = upcoming.first().slot
-            if (target != planned) prefs.edit().putLong("planned", target).apply()
         }
 
         fun clear(context: Context) {
