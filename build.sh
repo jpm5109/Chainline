@@ -5,7 +5,7 @@ export PATH="$tools/kotlinc/bin:$tools/android-15:$PATH"
 android="$tools/android-35/android.jar"
 src=app/src/main
 mkdir -p build
-kotlinc "$src/java/dev/chainline/Streak.kt" tests/Test.kt -d build/tests.jar
+kotlinc "$src/java/dev/chainline/Streak.kt" "$src/java/dev/chainline/Backup.kt" tests/Test.kt -d build/tests.jar
 kotlin -classpath build/tests.jar TestKt
 kotlinc "$src/java" -classpath "$android" -d build/app.jar
 aapt2 compile --dir "$src/res" -o build/resources.zip

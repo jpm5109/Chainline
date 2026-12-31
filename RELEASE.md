@@ -1,13 +1,24 @@
-## Cold-start animation
+## Keep your streaks when you reinstall
 
-A smaller, circular icon lifts to reveal “One day. One more link.” on a fresh launch. Tap to skip. Returning to the running app skips the intro, and the home screen icon stays unchanged.
+Chainline v1.10 adds password-protected backup files, local profiles with photos or avatars, and a floating translucent menu with smoother transitions and a larger close button. Feedback and creator links open in your browser. This edition works offline without an account or Internet permission.
 
-**Android 12+** · `dev.chainline` · Version code 9 · Target API 35
+### Install or update
 
-Download **Chainline-1.8.apk** and verify it with SHA256SUMS and the [signer fingerprint](https://github.com/jpm5109/Chainline/blob/v1.8/SECURITY.md). Open the APK on your phone. Installing over an earlier build with the same certificate keeps your data.
+Download **Chainline-1.10.apk** from Assets. Verify it with **SHA256SUMS** and the [signer fingerprint](https://github.com/jpm5109/Chainline/blob/v1.10/SECURITY.md). Install over your existing Chainline app to keep your progress. Uninstalling first erases local data.
 
-**Privacy** — Goals and dates stay on the device. Uninstalling erases local progress. Allow notifications on Android 13+ for optional reminders. Goal names may appear on the lock screen.
+### Back up before uninstalling
 
-**Build status** — Development-signed APK. Goal selection after deletion, streak, rank and reminder scheduling tests passed. APK signature verified. The revised splash animation still needs visual verification on a device.
+1. Open **Menu → Encrypted backup & restore → Create backup file**.
+2. Choose a unique passphrase of at least 12 characters. Save it separately.
+3. Save the file in Documents and wait for verification. Make a new copy after changes.
+4. After reinstalling, choose **Restore from file** and enter the passphrase. Check the goal count before replacing local goals and your profile.
 
-[Privacy](https://github.com/jpm5109/Chainline/blob/v1.8/PRIVACY.md) · [Security](https://github.com/jpm5109/Chainline/blob/v1.8/SECURITY.md) · [Changes](https://github.com/jpm5109/Chainline/blob/v1.8/CHANGELOG.md) · [Dependency notices](https://github.com/jpm5109/Chainline/blob/v1.8/THIRD_PARTY.md)
+A lost passphrase cannot be reset. Backups are manual and exclude reminder settings.
+
+### Build details
+
+Android 12+ · Version code 11 · Target API 35 · Development certificate
+
+Streak, rank, reminder, goal removal and encrypted backup tests passed. The APK signature was verified. The menu animations still need visual testing on a phone.
+
+[Privacy](https://github.com/jpm5109/Chainline/blob/v1.10/PRIVACY.md) · [Security](https://github.com/jpm5109/Chainline/blob/v1.10/SECURITY.md) · [Changes](https://github.com/jpm5109/Chainline/blob/v1.10/CHANGELOG.md) · [Third-party notices](https://github.com/jpm5109/Chainline/blob/v1.10/THIRD_PARTY.md)

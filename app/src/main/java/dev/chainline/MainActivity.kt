@@ -25,7 +25,7 @@ class MainActivity : Activity() {
     }
 
     private var intro: android.window.SplashScreenView? = null
-    private val prefs by lazy { getSharedPreferences("goals", MODE_PRIVATE) }
+    private val prefs by lazy { Vault.get(this) }
     private val lavender = 0xffc6baff.toInt()
     private val muted = 0xffd0cce4.toInt()
     private lateinit var scroll: ScrollView
@@ -117,7 +117,7 @@ class MainActivity : Activity() {
     }
 
     private fun enableReminders() {
-        if (prefs.all.keys.none { it.startsWith("goal:") }) return
+        if (prefs.keys.none { it.startsWith("goal:") }) return
         Reminders.schedule(this)
         if (android.os.Build.VERSION.SDK_INT >= 33 && !prefs.getBoolean("asked", false)) {
             prefs.edit().putBoolean("asked", true).apply()
@@ -170,12 +170,19 @@ class MainActivity : Activity() {
         prefs.edit().putString("selected", name).apply()
         render()
         scroll.scrollTo(0, 0)
+        scroll.getChildAt(0).apply {
+            alpha = 0.55f
+            translationY = dp(10).toFloat()
+            animate().alpha(1f).translationY(0f).setDuration(200)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+        }
     }
 
     private fun addGoal() = goalSheet(null)
 
     private fun goalSheet(remove: String?) {
         val dialog = Dialog(this)
+        dialog.window!!.setWindowAnimations(android.R.style.Animation_Dialog)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
         dialog.setCanceledOnTouchOutside(true)
         val sheet = column().apply {
@@ -283,45 +290,33 @@ class MainActivity : Activity() {
         dialog.show()
         sheet.translationY = dp(40).toFloat()
         sheet.alpha = 0f
-        sheet.animate().translationY(0f).alpha(1f).setDuration(240).start()
+        sheet.animate().translationY(0f).alpha(1f).setDuration(240).setInterpolator(android.view.animation.DecelerateInterpolator()).start()
     }
 
     private fun streak(name: String) = Streak(
-        prefs.getStringSet("goal:$name", emptySet())!!.map { it.toLong() }.toSet()
+        prefs.days("goal:$name").map { it.toLong() }.toSet()
     )
 
-    private fun goalNames() = prefs.all.keys.filter { it.startsWith("goal:") }.map { it.drop(5) }.sorted()
+    private fun goalNames() = prefs.keys.filter { it.startsWith("goal:") }.map { it.drop(5) }.sorted()
 
     private fun badge() = ImageView(this).apply {
         setImageResource(resources.getIdentifier("badge", "drawable", packageName))
     }
 
-    private fun LinearLayout.appInfo() {
-        space(12)
-        val version = packageManager.getPackageInfo(packageName, 0).versionName
-        val row = LinearLayout(this@MainActivity).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-            background = RippleDrawable(ColorStateList.valueOf(0x33ffffff), glass(), glass(Color.WHITE))
-            isFocusable = true
-            contentDescription = "About Chainline $version. Created by @jpm5109. Open GitHub profile"
-            setOnClickListener {
-                val url = android.net.Uri.parse("https://github.com/jpm5109")
-                try {
-                    startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, url))
-                } catch (_: android.content.ActivityNotFoundException) {
-                    Toast.makeText(context, url.toString(), Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-        addView(row, -1, -2)
-        row.addView(badge(), dp(38), dp(38))
-        row.addView(Space(context), dp(12), 1)
-        val details = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        row.addView(details, LinearLayout.LayoutParams(0, -2, 1f))
-        details.label("About Chainline  ·  v$version", 14, bold = true, left = true)
-        details.label("Created by @jpm5109", 13, lavender, left = true)
-        row.label("↗", 19, lavender).layoutParams = LinearLayout.LayoutParams(dp(28), -2)
+    private val accounts by lazy { AccountPanel(this, prefs) {
+        render()
+        scroll.scrollTo(0, 0)
+        enableReminders()
+    } }
+
+    override fun onActivityResult(request: Int, result: Int, data: android.content.Intent?) {
+        super.onActivityResult(request, result, data)
+        if (request in 71..73) accounts.result(request, if (result == RESULT_OK) data?.data else null)
+    }
+
+    override fun onDestroy() {
+        accounts.close()
+        super.onDestroy()
     }
 
     private fun render(celebrate: Boolean = false) {
@@ -335,9 +330,13 @@ class MainActivity : Activity() {
         scroll.addView(page)
         val header = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         page.addView(header, -1, -2)
-        header.addView(badge(), dp(38), dp(38))
+        header.label("☰", 23, lavender).apply {
+            contentDescription = "Open account menu"
+            action(null) { accounts.menu() }
+            layoutParams = LinearLayout.LayoutParams(dp(48), dp(48))
+        }
         header.addView(Space(this), dp(7), 1)
-        header.label("Chainline", 24, bold = true, left = true).layoutParams =
+        header.label("Chainline", 22, bold = true, left = true).layoutParams =
             LinearLayout.LayoutParams(0, -2, 1f)
         if (goals.isNotEmpty()) {
             header.label("＋ Add goal", 15, lavender, true).apply {
@@ -358,7 +357,6 @@ class MainActivity : Activity() {
             card.label("Choose one thing to do every day.\nCheck in when you finish.", 16, muted)
             card.space(26)
             card.label("＋  Add your first goal", 17, Color.BLACK, true).action(lavender, ::addGoal)
-            page.appInfo()
             return
         }
         val history = streak(name)
@@ -489,7 +487,6 @@ class MainActivity : Activity() {
                     .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, packageName))
             }
         }
-        page.appInfo()
     }
 
     private inner class Flame : View(this@MainActivity) {

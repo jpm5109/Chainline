@@ -10,8 +10,8 @@ class Reminders : BroadcastReceiver() {
         private const val ID = 42
 
         fun schedule(context: Context) {
-            val prefs = context.getSharedPreferences("goals", Context.MODE_PRIVATE)
-            if (prefs.all.keys.none { it.startsWith("goal:") }) {
+            val prefs = Vault.get(context)
+            if (prefs.keys.none { it.startsWith("goal:") }) {
                 val alarm = PendingIntent.getBroadcast(context, 0, Intent(context, Reminders::class.java),
                     PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_NO_CREATE)
                 if (alarm != null) context.getSystemService(AlarmManager::class.java).cancel(alarm)
@@ -42,9 +42,9 @@ class Reminders : BroadcastReceiver() {
         if (!manager.areNotificationsEnabled()) return
         val now = ZonedDateTime.now()
         val today = now.toLocalDate().toEpochDay()
-        val prefs = context.getSharedPreferences("goals", Context.MODE_PRIVATE)
-        val pending = prefs.all.keys.filter {
-            it.startsWith("goal:") && today.toString() !in prefs.getStringSet(it, emptySet())!!
+        val prefs = Vault.get(context)
+        val pending = prefs.keys.filter {
+            it.startsWith("goal:") && today.toString() !in prefs.days(it)
         }.sorted()
         if (!Schedule.due(now, slot, prefs.getLong("lastSlot", -1), pending.size)) return
         val goal = pending.first().drop(5)

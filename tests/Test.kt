@@ -47,4 +47,13 @@ fun main() {
     check(selectionAfterRemoval(goals, null, "Read") == "Run")
     check(selectionAfterRemoval(listOf("Run"), "Run", "Run") == null)
     println("Goal removal selection checks passed")
+    val password = "test only password".toCharArray()
+    val original = """{"goal:Read":["19999"],"name":"Test"}""".toByteArray()
+    val file = Backup.export(password, original)
+    check(file.size > original.size && !String(file).contains("goal:Read"))
+    check(Backup.restore(password, file).contentEquals(original))
+    check(runCatching { Backup.restore("different phrase".toCharArray(), file) }.isFailure)
+    file[file.lastIndex] = (file.last() + 1).toByte()
+    check(runCatching { Backup.restore(password, file) }.isFailure)
+    println("Backup recovery, wrong password and tamper rejection passed")
 }

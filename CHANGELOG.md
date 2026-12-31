@@ -1,5 +1,13 @@
 # Release history
 
+## [v1.10](https://github.com/jpm5109/Chainline/releases/tag/v1.10) · Offline backups and floating menu
+
+The menu floats above the dashboard with a translucent background and a larger circular close button. Profile, backup, feedback and About screens share the same navigation. This offline edition includes password-protected phone backups and removes cloud accounts and Internet permission.
+
+## v1.9 · Accounts and encrypted backups (local preview)
+
+Adds a profile drawer, photo picker, avatars, feedback drafts, encrypted local storage and portable backups. Optional Supabase sign-in and manual cloud backups require a project.
+
 ## [v1.8](https://github.com/jpm5109/Chainline/releases/tag/v1.8) · Cold-start animation
 
 A smaller circular splash icon lifts to reveal “One day. One more link.” before the dashboard fades in. Tap to skip. The custom animation runs only on the first activity launch per process and respects disabled Android animations.

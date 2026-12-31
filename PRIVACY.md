@@ -1,21 +1,23 @@
-# Privacy and data handling
+# Privacy and data handling • Chainline 1.10
 
-Chainline runs offline. The app has no Internet permission, account, advertising, analytics, remote crash reporting or developer-operated server. It sends no goal data to the developer or third parties.
+## Device storage
 
-The **Created by @jpm5109** link opens the creator’s public profile in an external browser or GitHub app. Chainline passes only the profile URL. GitHub’s privacy policy applies when you open the link.
+Daily tracking works offline. Chainline stores check-in dates, goals, selection, reminder settings and profile in an app-private AES-256-GCM encrypted file. Android Keystore holds the local key. The first launch imports the old goal preferences and checks the encrypted copy before clearing those preferences. No secure erasure of old media or system snapshots is guaranteed.
 
-## On this phone
+Unlocking the phone gives access to the local profile. The app has no analytics or advertising SDK. The Android document picker grants access to a photo you select. A resized JPEG copy is stored with your profile. Choosing an avatar replaces that copy when saved.
 
-The app stores goal names, all check-in dates and the selected goal in private Android SharedPreferences. Dates use the local calendar. The seven-day display does not limit storage to seven days. Streaks are calculated on the device. Android isolates the files from ordinary apps. Chainline adds no separate encryption or PIN.
+## Local backups
 
-## Notifications
+Backup files are manual snapshots encrypted on the phone with AES-256-GCM. A separate passphrase derives the key using PBKDF2-HMAC-SHA256 with 600,000 iterations and a fresh random 16-byte salt. The app does not save or upload the passphrase. Losing it prevents recovery. Backup contents include goals, check-in dates, the selected goal, profile, photo and avatar. Session credentials, reminder settings and connection settings are excluded.
 
-Ranks are calculated locally. The app also stores whether it requested notification permission and the last reminder slot sent. POST_NOTIFICATIONS allows reminders on Android 13 and later. RECEIVE_BOOT_COMPLETED lets Android restore scheduling after restart. You can decline notifications and still track goals.
+This build has no Internet permission. The system file picker may offer third-party storage providers. Choose local Documents for offline storage.
 
-A reminder can show a goal name and unfinished goal count on the lock screen or connected devices. Hide notification content or disable Chainline notifications in Android settings to limit visibility. Android notification history may retain past alerts.
+## Notifications and external links
 
-## Retention and removal
+Android 13+ asks for notification permission. Boot access reschedules reminders. Goal names can appear on the lock screen, in notification history or on connected devices. Disable notifications or hide previews for privacy.
 
-Use the trash icon beside a goal and confirm deletion to remove its name and check-ins. Recreating the goal starts a new streak. Other goals remain intact. Reminder preferences and the last reminder slot stay on the phone. To erase the local data, open Android Settings → Apps → Chainline → Storage → Clear storage. This removes every goal and cannot be undone. The app has no export or recovery service. Android backup is disabled in the manifest. Device manufacturers may still allow device-to-device transfer.
+Creator links and feedback drafts open externally on GitHub. Chainline supplies a generic template without your goals or profile. GitHub issues are public. Review text and screenshots before posting and use private reporting for security issues.
 
-Avoid sensitive goal names. Your keyboard, screenshots and device settings can affect what others see.
+## Deletion
+
+Delete a goal with the trash icon. Clearing storage or uninstalling removes local data and the device key. Automatic Android backup is disabled. Exported files remain until separately removed.

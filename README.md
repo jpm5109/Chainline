@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>One day. One more link.</strong><br>
-  Android 12+ &nbsp; · &nbsp; Native Kotlin &nbsp; · &nbsp; Works offline
+  Android 12+ &nbsp; · &nbsp; Native Kotlin &nbsp; · &nbsp; Offline tracking
 </p>
 
 <p align="center">
@@ -26,7 +26,7 @@ The dashboard shows how many goals you’ve finished today. Select a goal to see
 4. **Come back tomorrow.** Tap a row under **Daily goals** to switch goals. Each one counts a maximum of one check-in per local calendar day.
 
 > [!IMPORTANT]
-> To keep your progress, install updates over the existing app with the same signing certificate. Uninstalling or clearing app storage erases all goals and check-ins. Chainline has no cloud backup or recovery service.
+> To keep your progress, install updates over the existing app with the same signing certificate. Uninstalling or clearing app storage erases all goals and check-ins. In the 1.10, save and verify an encrypted backup before uninstalling. Versions through 1.8 have no recovery service.
 
 ## How ranks work
 
@@ -49,10 +49,22 @@ Your streak stays active through the end of the day after your last check-in. Fo
 Chainline schedules reminders around **8 AM, 2 PM, and 8 PM** in your local time zone. The limit is three notifications per day across all goals. Once you finish every goal, reminders stop for the day. Android battery settings can delay or skip delivery.
 
 - **Control notifications.** On Android 13 or later, allow notifications when prompted if you want reminders. Tap the reminder times below your goals to open Android notification settings.
-- **Keep goals private.** Chainline stores names and check-in dates on your phone. It requires no account or Internet permission. Reminders can show goal names on your lock screen.
+- **Keep goals private.** Chainline stores names and check-in dates on your phone. Daily tracking needs no account. This offline build requests no Internet permission. Reminders can show goal names on your lock screen.
 - **Remove a goal.** Tap the trash icon beside it and confirm **Delete goal**. This permanently deletes that goal’s history and leaves your other goals intact.
 
 See the [privacy policy](PRIVACY.md) for details about storage, permissions, and deletion.
+
+## Profile and backups · 1.10
+
+Open the menu to edit your profile, choose a photo or avatar, report an issue, or view About.
+
+1. Choose **Encrypted backup & restore → Create backup file**.
+2. Enter a unique passphrase of at least 12 characters twice. Save it separately. A lost passphrase cannot be reset.
+3. Save the `.chainline` file in **Documents** on your phone. Wait for the saved and verified message before uninstalling.
+4. After reinstalling, choose **Restore from file**, unlock the file and review the goal count. Confirm only if you want to replace your current goals and profile.
+
+Make a new file after changes. Keep a second copy elsewhere in case you lose your phone.
+
 
 ## Build and test
 
