@@ -1,0 +1,26 @@
+name: Attach Chainline v1.11 APK
+on:
+  push:
+    branches: [release-packages]
+    paths: ['.github/workflows/attach-v1.11.yml']
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify archived files and upload to each release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          ref=44412a087e31a48376af46948aca0a5e81674b7e
+          for v in 1.11; do
+            for f in "Chainline-$v.apk" "Chainline-$v-source.zip" SHA256SUMS; do
+              gh api "repos/$GH_REPO/contents/$v/$f?ref=$ref" --jq .content | base64 -d > "$f"
+            done
+            sha256sum -c SHA256SUMS
+            gh release upload "v$v" "Chainline-$v.apk" "Chainline-$v-source.zip" SHA256SUMS
+          done
